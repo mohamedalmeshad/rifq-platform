@@ -21,6 +21,10 @@ import sessionRoutes from './modules/sessions/session.routes.js';
 import attendanceRoutes from './modules/attendance/attendance.routes.js';
 import onlineClassRoutes from './modules/onlineClasses/onlineClass.routes.js';
 import assignmentRoutes, { submissionRoutes } from './modules/assignments/assignment.routes.js';
+import quranProgressRoutes from './modules/quranProgress/quranProgress.routes.js';
+import revisionPlanRoutes from './modules/revisionPlans/revisionPlan.routes.js';
+import evaluationRoutes from './modules/evaluations/evaluation.routes.js';
+import notificationRoutes from './modules/notifications/notification.routes.js';
 
 const app = express();
 
@@ -84,6 +88,12 @@ app.use('/api/v1', attendanceRoutes);
 app.use('/api/v1/online-classes', onlineClassRoutes);
 app.use('/api/v1/assignments', assignmentRoutes);
 app.use('/api/v1/submissions', submissionRoutes);
+
+// === TRACK 3 ROUTES (Quran, RPI, Evaluations & Notifications) ===
+app.use('/api/v1', quranProgressRoutes);
+app.use('/api/v1', revisionPlanRoutes);
+app.use('/api/v1', evaluationRoutes);
+app.use('/api/v1/notifications', notificationRoutes);
 
 app.use((req, _res, next) => {
   next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`, 'RESOURCE_NOT_FOUND'));
