@@ -1,5 +1,6 @@
 import { env } from './env.js';
 import { track1Paths } from './swagger.track1.js';
+import { track2Paths } from './swagger.track2.js';
 
 export const swaggerSpec = {
   openapi: '3.0.3',
@@ -135,6 +136,7 @@ export const swaggerSpec = {
       },
     },
     ...track1Paths,
+    ...track2Paths,
   },
 };
 

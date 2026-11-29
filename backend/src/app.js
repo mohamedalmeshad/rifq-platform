@@ -16,6 +16,11 @@ import studentRoutes from './modules/students/student.routes.js';
 import teacherRoutes from './modules/teachers/teacher.routes.js';
 import parentRoutes from './modules/parents/parent.routes.js';
 import systemAuditRoutes from './modules/systemAudits/systemAudit.routes.js';
+import groupRoutes from './modules/groups/group.routes.js';
+import sessionRoutes from './modules/sessions/session.routes.js';
+import attendanceRoutes from './modules/attendance/attendance.routes.js';
+import onlineClassRoutes from './modules/onlineClasses/onlineClass.routes.js';
+import assignmentRoutes, { submissionRoutes } from './modules/assignments/assignment.routes.js';
 
 const app = express();
 
@@ -71,6 +76,14 @@ app.use('/api/v1/students', studentRoutes);
 app.use('/api/v1/teachers', teacherRoutes);
 app.use('/api/v1/parents', parentRoutes);
 app.use('/api/v1/audits', systemAuditRoutes);
+
+// === TRACK 2 ROUTES (Academics & Assignments) ===
+app.use('/api/v1/groups', groupRoutes);
+app.use('/api/v1/sessions', sessionRoutes);
+app.use('/api/v1', attendanceRoutes);
+app.use('/api/v1/online-classes', onlineClassRoutes);
+app.use('/api/v1/assignments', assignmentRoutes);
+app.use('/api/v1/submissions', submissionRoutes);
 
 app.use((req, _res, next) => {
   next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`, 'RESOURCE_NOT_FOUND'));
