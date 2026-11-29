@@ -10,6 +10,12 @@ import { NotFoundError } from './common/errors/NotFoundError.js';
 import { sendSuccess, sendError } from './common/utils/response.js';
 import { errorHandler } from './common/middlewares/errorHandler.js';
 import authRoutes from './modules/auth/auth.routes.js';
+import branchRoutes from './modules/branches/branch.routes.js';
+import userRoutes from './modules/users/user.routes.js';
+import studentRoutes from './modules/students/student.routes.js';
+import teacherRoutes from './modules/teachers/teacher.routes.js';
+import parentRoutes from './modules/parents/parent.routes.js';
+import systemAuditRoutes from './modules/systemAudits/systemAudit.routes.js';
 
 const app = express();
 
@@ -57,6 +63,14 @@ app.get('/api/v1/health', (_req, res) =>
 
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/v1/auth', authRoutes);
+
+// === TRACK 1 ROUTES (Governance & Users) ===
+app.use('/api/v1/branches', branchRoutes);
+app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/students', studentRoutes);
+app.use('/api/v1/teachers', teacherRoutes);
+app.use('/api/v1/parents', parentRoutes);
+app.use('/api/v1/audits', systemAuditRoutes);
 
 app.use((req, _res, next) => {
   next(new NotFoundError(`Route ${req.method} ${req.originalUrl} not found`, 'RESOURCE_NOT_FOUND'));
