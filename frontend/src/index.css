@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --rifq-ui-scale: 1;
+}
+
+html[data-font-scale='large'] {
+  font-size: 112.5%; /* 18px base root scaling all rem-based Tailwind typography cleanly */
+}
+
+body {
+  font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
+  background-color: #F7F9F8;
+  color: #0F172A;
+}
+
+.font-quran {
+  font-family: 'Amiri', serif;
+  line-height: 2.2;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeSlideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-slide {
+  animation: fadeSlideDown 0.22s ease-out forwards;
+}
+
+:where(button, a, input, select, textarea, [role='button']):focus-visible {
+  outline: 2.5px solid #0D7A5F;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
