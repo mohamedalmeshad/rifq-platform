@@ -1,0 +1,303 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Calendar, Video } from 'lucide-react';
+import axiosClient from '../../api/axiosClient';
+import { useAuth } from '../../context/AuthContext';
+import { StatusBadge } from '../../components/common/StatusBadge';
+import { EmptyState } from '../../components/common/EmptyState';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { FilterPills } from '../../components/ui/FilterPills';
+import {
+  OnlineClassRoomModal,
+  getDeliveryModeLabel,
+  useOnlineClassLauncher,
+} from '../../components/ui/OnlineClassRoomModal';
+import { CardListSkeleton } from '../../components/ui/Skeleton';
+import {
+  TRACK_TYPE_LABELS,
+  formatArabicDateTime,
+  formatArabicTime,
+  getUserDisplayName,
+} from '../../utils/formatters';
+import { ChildSwitcherBar, useParentPortal } from './ParentPortalContext';
+
+export const ParentOnlineClassesPage = () => {
+  const { user } = useAuth();
+  const userDisplayName = getUserDisplayName(user);
+  const { activeJitsiClass, launchOnlineClass, closeJitsiModal } = useOnlineClassLauncher();
+  const { loadingChildren, visibleChildren, selectedChild } = useParentPortal();
+
+  const [loading, setLoading] = useState(true);
+  const [onlineClasses, setOnlineClasses] = useState([]);
+  const [groupFilter, setGroupFilter] = useState('ALL');
+
+  const enrolledGroups = useMemo(() => {
+    const map = new Map();
+    for (const child of visibleChildren) {
+      for (const grp of child.enrolledGroups || []) {
+        if (grp?._id) {
+          map.set(String(grp._id), grp);
+        }
+      }
+    }
+    return [...map.values()];
+  }, [visibleChildren]);
+
+  useEffect(() => {
+    setGroupFilter('ALL');
+  }, [selectedChild?.studentId]);
+
+  const loadClasses = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await axiosClient.get('/online-classes?limit=50');
+      setOnlineClasses(Array.isArray(res.data?.data) ? res.data.data : []);
+    } catch {
+      setOnlineClasses([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadClasses();
+  }, [loadClasses]);
+
+  const scopedClasses = useMemo(() => {
+    const allowedGroupIds = new Set(
+      visibleChildren.flatMap((c) => [
+        ...(c.primaryGroupId ? [String(c.primaryGroupId)] : []),
+        ...(c.enrolledGroups || []).map((g) => String(g._id)),
+      ])
+    );
+
+    return onlineClasses.filter((cls) => {
+      const gid = String(cls.groupId?._id || cls.groupId);
+      if (allowedGroupIds.size > 0 && !allowedGroupIds.has(gid)) return false;
+      if (groupFilter !== 'ALL' && gid !== String(groupFilter)) return false;
+      return true;
+    });
+  }, [groupFilter, onlineClasses, visibleChildren]);
+
+  const { nextFeaturedClass, laterUpcomingClasses, pastClasses } = useMemo(() => {
+    const now = Date.now();
+    const upcoming = scopedClasses
+      .filter((c) => new Date(c.scheduledAt).getTime() >= now)
+      .sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+    const past = scopedClasses
+      .filter((c) => new Date(c.scheduledAt).getTime() < now)
+      .sort((a, b) => new Date(b.scheduledAt).getTime() - new Date(a.scheduledAt).getTime());
+
+    return {
+      nextFeaturedClass: upcoming[0] || null,
+      laterUpcomingClasses: upcoming.slice(1),
+      pastClasses: past,
+    };
+  }, [scopedClasses]);
+
+  const filteredInPersonGroups = useMemo(() => {
+    if (groupFilter === 'ALL') return enrolledGroups;
+    return enrolledGroups.filter((g) => String(g._id) === String(groupFilter));
+  }, [enrolledGroups, groupFilter]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="الحصص المباشرة"
+        subtitle={
+          selectedChild
+            ? `مواعيد حصص ${selectedChild.fullName} وروابط اللقاءات المباشرة في مكان واحد`
+            : 'مواعيد الحصص وروابط اللقاءات المباشرة لحلقات الأبناء في مكان واحد'
+        }
+      />
+
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <ChildSwitcherBar />
+
+        {enrolledGroups.length > 0 && (
+          <FilterPills
+            size="sm"
+            variant="soft"
+            value={groupFilter}
+            onChange={setGroupFilter}
+            options={[
+              { value: 'ALL', label: 'كل الحلقات' },
+              ...enrolledGroups.map((g) => ({ value: String(g._id), label: g.name })),
+            ]}
+          />
+        )}
+      </div>
+
+      {/* Featured Next Class Hero Card matched to 171920.png */}
+      <section className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
+        {loading || loadingChildren ? (
+          <CardListSkeleton rows={1} />
+        ) : !nextFeaturedClass ? (
+          <EmptyState
+            icon={Video}
+            title="لا توجد حصة مرئية قادمة حالياً"
+            description="ستظهر هنا تفاصيل الحصة المباشرة القادمة ورابط حضورها فور جدولتها من المعلم."
+          />
+        ) : (
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="space-y-2">
+              <div className="flex items-center flex-wrap gap-2">
+                <span className="text-xs font-bold text-[#0F172A]">الحصة القادمة</span>
+                <StatusBadge tone="emerald">
+                  {formatArabicDateTime(nextFeaturedClass.scheduledAt)}
+                </StatusBadge>
+              </div>
+
+              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+                {nextFeaturedClass.title}
+              </h2>
+
+              <p className="text-xs text-[#64748B]">
+                {nextFeaturedClass.groupId?.name || 'حلقة قرآنية'} •{' '}
+                {getDeliveryModeLabel({ meetingUrl: nextFeaturedClass.meetingUrl })}
+              </p>
+
+              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D7A5F] pt-1">
+                <Video className="w-4 h-4" strokeWidth={1.65} />
+                <span>{formatArabicTime(nextFeaturedClass.scheduledAt)}</span>
+              </div>
+            </div>
+
+            <div className="shrink-0">
+              <button
+                type="button"
+                onClick={() => launchOnlineClass(nextFeaturedClass)}
+                className="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+              >
+                فتح رابط الحصة
+              </button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Bottom 2-Column Split matched to 171920.png */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Right Column (7 cols): Subsequent Scheduled Classes & Enrolled In-Person Tracks */}
+        <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#0F172A]">المواعيد والحلقات المجدولة</h2>
+            <span className="text-xs text-[#64748B]">
+              {laterUpcomingClasses.length + filteredInPersonGroups.length} عناصر
+            </span>
+          </div>
+
+          {loading || loadingChildren ? (
+            <CardListSkeleton rows={2} />
+          ) : laterUpcomingClasses.length === 0 && filteredInPersonGroups.length === 0 ? (
+            <EmptyState
+              icon={Calendar}
+              title="لا توجد مواعيد إضافية مجدولة"
+              description="ستظهر المواعيد القادمة هنا تباعاً."
+            />
+          ) : (
+            <div className="space-y-3">
+              {laterUpcomingClasses.map((cls) => (
+                <div
+                  key={cls._id}
+                  className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 flex flex-wrap items-center justify-between gap-3"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <p className="text-sm font-bold text-[#0F172A]">{cls.title}</p>
+                    <p className="text-xs text-[#64748B]">{cls.groupId?.name || 'حلقة'}</p>
+                    <p className="text-xs text-[#475569]">
+                      {formatArabicDateTime(cls.scheduledAt)}
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col items-end gap-2 shrink-0">
+                    <StatusBadge tone="emerald">
+                      {getDeliveryModeLabel({ meetingUrl: cls.meetingUrl })}
+                    </StatusBadge>
+                    <button
+                      type="button"
+                      onClick={() => launchOnlineClass(cls)}
+                      className="px-3.5 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#EAF7F2] text-xs font-semibold text-[#0D7A5F] transition-colors"
+                    >
+                      رابط الحصة
+                    </button>
+                  </div>
+                </div>
+              ))}
+
+              {filteredInPersonGroups.map((grp) => {
+                const track =
+                  TRACK_TYPE_LABELS[grp.trackType] || TRACK_TYPE_LABELS.QURAN_MEMORIZATION;
+                return (
+                  <div
+                    key={grp._id}
+                    className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="space-y-1">
+                      <p className="text-sm font-bold text-[#0F172A]">{grp.name}</p>
+                      <p className="text-xs text-[#64748B]">المسار: {track.label}</p>
+                    </div>
+
+                    <StatusBadge tone="slate">حضوري</StatusBadge>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Left Column (5 cols): Past Classes matched to 171920.png */}
+        <section className="lg:col-span-5 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold text-[#0F172A]">الحصص السابقة</h2>
+            <span className="text-xs text-[#64748B]">
+              <span dir="ltr" className="inline-block tabular-nums">
+                {pastClasses.length}
+              </span>{' '}
+              حصص
+            </span>
+          </div>
+
+          {loading || loadingChildren ? (
+            <CardListSkeleton rows={3} />
+          ) : pastClasses.length === 0 ? (
+            <EmptyState
+              icon={Video}
+              title="لا توجد حصص مرئية سابقة"
+              description="تُحفظ هنا سجلات اللقاءات المباشرة المنعقدة سابقاً."
+            />
+          ) : (
+            <div className="divide-y divide-[#EBF0EE]">
+              {pastClasses.map((cls) => (
+                <div
+                  key={cls._id}
+                  className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <p className="text-xs sm:text-sm font-bold text-[#0F172A]">{cls.title}</p>
+                    <p className="text-xs text-[#64748B] mt-0.5">
+                      {formatArabicDateTime(cls.scheduledAt)}
+                    </p>
+                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                      {cls.groupId?.name || 'حلقة'}
+                    </p>
+                  </div>
+
+                  <span className="text-xs font-medium text-[#64748B] shrink-0">انتهت</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+
+      <OnlineClassRoomModal
+        open={Boolean(activeJitsiClass)}
+        onClose={closeJitsiModal}
+        onlineClass={activeJitsiClass}
+        userDisplayName={userDisplayName}
+      />
+    </div>
+  );
+};
+
+export default ParentOnlineClassesPage;

@@ -1,43 +1,54 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
-  HeartHandshake,
-  CheckCircle2,
+  ArrowLeft,
   Award,
   Bell,
+  CheckCircle2,
+  ClipboardCheck,
+  Heart,
   Video,
-  ExternalLink,
 } from 'lucide-react';
 import axiosClient from '../../api/axiosClient';
+import { useAuth } from '../../context/AuthContext';
 import { StatCard } from '../../components/common/StatCard';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
-import { formatArabicDateTime } from '../../utils/formatters';
+import { PageHeader } from '../../components/ui/PageHeader';
+import { ProgressBar } from '../../components/ui/ProgressBar';
+import {
+  OnlineClassRoomModal,
+  useOnlineClassLauncher,
+} from '../../components/ui/OnlineClassRoomModal';
+import { CardListSkeleton } from '../../components/ui/Skeleton';
+import { getRpiPriorityMeta, getSurahArabicName } from '../../utils/quranSurahs';
+import { formatArabicDateTime, getUserDisplayName } from '../../utils/formatters';
+import { ChildSwitcherBar, useParentPortal } from './ParentPortalContext';
 
 export const ParentDashboard = () => {
-  const [loading, setLoading] = useState(true);
-  const [children, setChildren] = useState([]);
-  const [selectedChildId, setSelectedChildId] = useState(null);
+  const { user } = useAuth();
+  const userDisplayName = getUserDisplayName(user);
+  const { activeJitsiClass, launchOnlineClass, closeJitsiModal } = useOnlineClassLauncher();
+  const {
+    loadingChildren,
+    childrenList,
+    visibleChildren,
+    selectedChild,
+    setSelectedChildId,
+  } = useParentPortal();
+
+  const [loadingExtras, setLoadingExtras] = useState(true);
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [onlineClasses, setOnlineClasses] = useState([]);
+  const [plansByChild, setPlansByChild] = useState({});
 
-  const loadParentDashboard = useCallback(async () => {
-    setLoading(true);
-    const [childrenRes, notifRes, onlineRes] = await Promise.allSettled([
-      axiosClient.get('/parents/me/children'),
-      axiosClient.get('/notifications?limit=6'),
-      axiosClient.get('/online-classes?upcoming=true&limit=4'),
+  const loadDashboardExtras = useCallback(async () => {
+    setLoadingExtras(true);
+    const [notifRes, onlineRes] = await Promise.allSettled([
+      axiosClient.get('/notifications?limit=5'),
+      axiosClient.get('/online-classes?upcoming=true&limit=6'),
     ]);
-
-    if (childrenRes.status === 'fulfilled') {
-      const list = Array.isArray(childrenRes.value.data?.data)
-        ? childrenRes.value.data.data
-        : [];
-      setChildren(list);
-      if (list.length > 0) {
-        setSelectedChildId(list[0].studentId);
-      }
-    }
 
     if (notifRes.status === 'fulfilled') {
       const payload = notifRes.value.data?.data;
@@ -51,15 +62,46 @@ export const ParentDashboard = () => {
       );
     }
 
-    setLoading(false);
+    setLoadingExtras(false);
   }, []);
 
   useEffect(() => {
-    loadParentDashboard();
-  }, [loadParentDashboard]);
+    loadDashboardExtras();
+  }, [loadDashboardExtras]);
+
+  useEffect(() => {
+    if (!childrenList.length) return;
+    let active = true;
+
+    const loadActivePlans = async () => {
+      const results = await Promise.allSettled(
+        childrenList.map((child) =>
+          axiosClient.get(`/students/${child.studentId}/revision-plans?status=ACTIVE`)
+        )
+      );
+      if (!active) return;
+      const map = {};
+      results.forEach((res, index) => {
+        const cid = String(childrenList[index].studentId);
+        if (res.status === 'fulfilled') {
+          const list = Array.isArray(res.value.data?.data) ? res.value.data.data : [];
+          map[cid] = list.find((p) => p.status === 'ACTIVE') || null;
+        }
+      });
+      setPlansByChild(map);
+    };
+
+    loadActivePlans();
+    return () => {
+      active = false;
+    };
+  }, [childrenList]);
+
+  const loading = loadingChildren || loadingExtras;
 
   const summaryStats = useMemo(() => {
-    const withAtt = children.filter((c) => c.attendanceRate != null);
+    const scope = visibleChildren;
+    const withAtt = scope.filter((c) => c.attendanceRate != null);
     const avgAtt =
       withAtt.length > 0
         ? (
@@ -67,7 +109,7 @@ export const ParentDashboard = () => {
           ).toFixed(1)
         : null;
 
-    const withScore = children.filter((c) => c.averageQuranScore != null);
+    const withScore = scope.filter((c) => c.averageQuranScore != null);
     const avgScore =
       withScore.length > 0
         ? (
@@ -77,75 +119,83 @@ export const ParentDashboard = () => {
         : null;
 
     return { avgAtt, avgScore };
-  }, [children]);
+  }, [visibleChildren]);
 
-  const selectedChild =
-    children.find((c) => c.studentId === selectedChildId) || children[0] || null;
+  const scopedOnlineClasses = useMemo(() => {
+    if (!selectedChild) return onlineClasses;
+    const childGroupIds = new Set(
+      (selectedChild.enrolledGroups || []).map((g) => String(g._id))
+    );
+    if (selectedChild.primaryGroupId) {
+      childGroupIds.add(String(selectedChild.primaryGroupId));
+    }
+    return onlineClasses.filter((cls) =>
+      childGroupIds.has(String(cls.groupId?._id || cls.groupId))
+    );
+  }, [onlineClasses, selectedChild]);
+
+  const scopedNotifications = useMemo(() => {
+    if (!selectedChild) return notifications;
+    const firstName = selectedChild.fullName?.split(/\s+/)[0] || '';
+    const matched = notifications.filter(
+      (n) =>
+        n.title?.includes(selectedChild.fullName) ||
+        n.message?.includes(selectedChild.fullName) ||
+        (firstName && (n.title?.includes(firstName) || n.message?.includes(firstName)))
+    );
+    return matched.length > 0 ? matched : notifications;
+  }, [notifications, selectedChild]);
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
-          متابعة الأبناء والتقارير الدورية
-        </h1>
-        <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          متابعة هادئة وموثقة لانتظام الحضور، ومستوى الحفظ، وخطط المراجعة الذكية لأبنائك
-        </p>
-      </div>
+      <PageHeader
+        title="متابعة الأبناء والتقارير الدورية"
+        subtitle={
+          selectedChild
+            ? `متابعة انتظام الحضور ومستوى الحفظ وخطة المراجعة المعتمدة لـ ${selectedChild.fullName}`
+            : 'متابعة هادئة لانتظام الحضور، ومستوى الحفظ، وخطط المراجعة المعتمدة لأبنائك'
+        }
+      />
 
-      {/* Multi-Child Switcher Strip */}
-      {children.length > 1 && (
-        <div className="flex items-center flex-wrap gap-2">
-          {children.map((child) => {
-            const active = child.studentId === selectedChild?.studentId;
-            return (
-              <button
-                key={child.studentId}
-                type="button"
-                onClick={() => setSelectedChildId(child.studentId)}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold border transition-all ${
-                  active
-                    ? 'bg-[#0D7A5F] text-white border-[#0D7A5F] shadow-2xs'
-                    : 'bg-white text-slate-700 border-[#E6ECEA] hover:bg-[#EAF7F2]'
-                }`}
-              >
-                {child.fullName}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <ChildSwitcherBar />
 
-      {/* Top 4 KPI Cards */}
+      {/* Top 4 KPI Cards matched to 171819.png */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <StatCard
           loading={loading}
           title="الأبناء المرتبطون بالحساب"
-          value={children.length}
-          subtitle="ارتباط موثق وفق نظام الولاية (<18)"
+          value={childrenList.length}
+          subtitle={
+            selectedChild ? `المعروض حالياً: ${selectedChild.fullName}` : 'متابعة أسرية لحسابات الأبناء'
+          }
           subtitleTone="emerald"
-          icon={HeartHandshake}
+          icon={Heart}
           tone="emerald"
         />
+
         <StatCard
           loading={loading}
           title="متوسط نسبة الحضور"
           value={summaryStats.avgAtt != null ? `${summaryStats.avgAtt}%` : '—'}
+          ltrValue
           subtitle="حضور منتظم عبر الحلقات"
           icon={CheckCircle2}
           tone="emerald"
         />
+
         <StatCard
           loading={loading}
-          title="متوسط تقييم القرآن المعتمد"
+          title="متوسط تقييم القرآن"
           value={summaryStats.avgScore != null ? `${summaryStats.avgScore} / 10` : '—'}
+          ltrValue
           subtitle="تقييمات معتمدة من المعلم"
           icon={Award}
           tone="blue"
         />
+
         <StatCard
           loading={loading}
-          title="تنبيهات المتابعة غير المقروءة"
+          title="التنبيهات غير المقروءة"
           value={unreadCount}
           subtitle="إشعارات الخطط والتقييمات"
           subtitleTone={unreadCount > 0 ? 'amber' : 'muted'}
@@ -154,158 +204,270 @@ export const ParentDashboard = () => {
         />
       </div>
 
+      {/* Main 2-Column Split matched to 171819.png */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Linked Children Cards */}
-        <section className="lg:col-span-7 bg-white border border-[#E6ECEA] rounded-2xl p-5 sm:p-6 shadow-card">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base sm:text-lg font-bold text-[#0F172A]">
-              بطاقات متابعة الأبناء
-            </h2>
-            <StatusBadge tone="emerald">قراءة موثقة</StatusBadge>
+        {/* Right Column (7 cols): Linked Children Cards + Read-Only Active Plan Preview */}
+        <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-2 mb-4">
+            <h2 className="text-base font-bold text-[#0F172A]">بطاقات متابعة الأبناء</h2>
+            <Link
+              to="/parent/evaluations"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+            >
+              <span>التقييمات والسجل القرآني</span>
+              <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />
+            </Link>
           </div>
 
-          {loading ? (
-            <div className="h-44 rounded-xl bg-slate-100 animate-pulse" />
-          ) : children.length === 0 ? (
+          {loadingChildren ? (
+            <CardListSkeleton rows={2} />
+          ) : visibleChildren.length === 0 ? (
             <EmptyState
-              icon={HeartHandshake}
+              icon={Heart}
               title="لا يوجد أبناء مرتبطون بهذا الحساب حالياً"
-              description="يرجى التواصل مع إدارة الفرع لربط ملف الطالب بحساب ولي الأمر."
+              description="يرجى مراجعة إدارة الفرع لربط ملفات الأبناء بحسابك."
             />
           ) : (
             <div className="space-y-4">
-              {children.map((child) => {
+              {visibleChildren.map((child) => {
                 const plan = child.activeRevisionPlan;
-                const planPct =
+                const detailedPlan = plansByChild[String(child.studentId)] || null;
+                const planPercent =
                   plan && plan.totalItems > 0
                     ? Math.round((plan.completedItems / plan.totalItems) * 100)
                     : 0;
 
                 return (
-                  <div
+                  <article
                     key={child.studentId}
-                    className="rounded-2xl border border-[#E6ECEA] p-5 space-y-4 bg-[#F7F9F8]/40"
+                    className="rounded-2xl border border-[#E3EAE6] bg-white p-5 space-y-4"
                   >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-2.5">
                       <div>
                         <h3 className="text-base font-bold text-[#0F172A]">{child.fullName}</h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          الحلقة الأساسية: {child.primaryGroup || 'غير مسكن بعد'}
+                        <p className="text-xs text-[#64748B] mt-0.5">
+                          {child.primaryGroup
+                            ? `الحلقة الأساسية: ${child.primaryGroup}`
+                            : 'بانتظار الإدراج في حلقة أساسية'}
                         </p>
                       </div>
+
                       <StatusBadge tone={child.isIndependent ? 'blue' : 'amber'}>
-                        {child.isIndependent ? 'طالب مستقل (+18)' : 'تحت رعاية ولي الأمر (<18)'}
+                        {child.isIndependent ? 'طالب مستقل' : 'بمتابعة ولي الأمر'}
                       </StatusBadge>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-3 pt-3 border-t border-slate-200/70">
-                      <div className="rounded-xl bg-white border border-[#E6ECEA] p-3 text-center">
-                        <p className="text-[11px] text-slate-500">نسبة الحضور</p>
-                        <p className="text-base font-bold text-[#0D7A5F] tabular-nums mt-0.5">
-                          {child.attendanceRate != null ? `${child.attendanceRate}%` : '—'}
+                    {/* 3 Inner Stat Boxes matched to 171819.png */}
+                    <div className="grid grid-cols-3 gap-2.5 text-center">
+                      <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
+                        <p className="text-[11px] text-[#64748B]">نسبة الحضور</p>
+                        <p className="text-sm font-bold text-[#0D7A5F] mt-1">
+                          <span dir="ltr" className="inline-block tabular-nums">
+                            {child.attendanceRate != null ? `${child.attendanceRate}%` : '—'}
+                          </span>
                         </p>
                       </div>
 
-                      <div className="rounded-xl bg-white border border-[#E6ECEA] p-3 text-center">
-                        <p className="text-[11px] text-slate-500">متوسط الدرجات</p>
-                        <p className="text-base font-bold text-[#0F172A] tabular-nums mt-0.5">
-                          {child.averageQuranScore != null
-                            ? `${child.averageQuranScore}/10`
-                            : '—'}
+                      <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
+                        <p className="text-[11px] text-[#64748B]">متوسط الدرجات</p>
+                        <p className="text-sm font-bold text-[#0F172A] mt-1">
+                          <span dir="ltr" className="inline-block tabular-nums">
+                            {child.averageQuranScore != null
+                              ? `${child.averageQuranScore} / 10`
+                              : '—'}
+                          </span>
                         </p>
                       </div>
 
-                      <div className="rounded-xl bg-white border border-[#E6ECEA] p-3 text-center">
-                        <p className="text-[11px] text-slate-500">خطة المراجعة</p>
-                        <p className="text-base font-bold text-[#1D4ED8] tabular-nums mt-0.5">
-                          {plan ? `${plan.completedItems}/${plan.totalItems}` : 'لا توجد'}
+                      <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
+                        <p className="text-[11px] text-[#64748B]">خطة المراجعة</p>
+                        <p className="text-sm font-bold text-[#1D4ED8] mt-1">
+                          <span dir="ltr" className="inline-block tabular-nums">
+                            {plan ? `${plan.completedItems} / ${plan.totalItems}` : '—'}
+                          </span>
                         </p>
                       </div>
                     </div>
 
-                    {plan && (
-                      <div>
-                        <div className="flex items-center justify-between text-xs text-slate-600 mb-1.5">
-                          <span>تقدم خطة المراجعة الذكية النشطة</span>
-                          <span className="font-bold text-[#0D7A5F] tabular-nums">
-                            {planPct}%
+                    {/* Active Plan Progress Bar */}
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-[#64748B]">تقدم خطة المراجعة النشطة</span>
+                        <span className="font-bold text-[#0D7A5F]">
+                          <span dir="ltr" className="inline-block tabular-nums">
+                            {plan ? `${planPercent}%` : 'لا توجد خطة نشطة'}
                           </span>
+                        </span>
+                      </div>
+                      <ProgressBar value={plan ? planPercent : 0} max={100} size="md" />
+                    </div>
+
+                    {/* Strictly Read-Only Active Plan Items Preview */}
+                    {detailedPlan?.items?.length > 0 && (
+                      <div className="pt-2 border-t border-[#EBF0EE] space-y-2">
+                        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#475569]">
+                          <ClipboardCheck className="w-3.5 h-3.5 text-[#0D7A5F]" strokeWidth={1.65} />
+                          <span>مقاطع الخطة النشطة الحالية</span>
                         </div>
-                        <div className="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#0D7A5F] rounded-full transition-all"
-                            style={{ width: `${planPct}%` }}
-                          />
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          {[...detailedPlan.items]
+                            .sort(
+                              (a, b) =>
+                                (Number(b.priorityIndex) || 0) - (Number(a.priorityIndex) || 0)
+                            )
+                            .slice(0, 4)
+                            .map((item) => {
+                              const prio = getRpiPriorityMeta(item.priorityIndex);
+                              return (
+                                <div
+                                  key={item._id}
+                                  className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] px-3 py-2 flex items-center justify-between gap-2"
+                                >
+                                  <span className="font-quran text-sm font-bold text-[#0F172A] truncate">
+                                    {getSurahArabicName(item.surah)} (
+                                    <span dir="ltr" className="inline-block tabular-nums font-sans text-xs">
+                                      {item.startAyah}–{item.endAyah}
+                                    </span>
+                                    )
+                                  </span>
+                                  <StatusBadge tone={item.isCompleted ? 'emerald' : prio.tone}>
+                                    {item.isCompleted ? 'مكتمل' : prio.label}
+                                  </StatusBadge>
+                                </div>
+                              );
+                            })}
                         </div>
                       </div>
                     )}
-                  </div>
+
+                    {/* Quick Child Action Links */}
+                    <div className="pt-2 border-t border-[#EBF0EE] flex flex-wrap items-center justify-end gap-2">
+                      <Link
+                        to="/parent/attendance-assignments"
+                        onClick={() => setSelectedChildId(String(child.studentId))}
+                        className="px-3 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#475569] transition-colors"
+                      >
+                        الحضور والواجبات
+                      </Link>
+                      <Link
+                        to="/parent/evaluations"
+                        onClick={() => setSelectedChildId(String(child.studentId))}
+                        className="px-3 py-1.5 rounded-xl bg-[#EAF7F2] hover:bg-[#DDF2E9] text-xs font-semibold text-[#0D7A5F] transition-colors"
+                      >
+                        التقييمات والسجل القرآني
+                      </Link>
+                    </div>
+                  </article>
                 );
               })}
             </div>
           )}
         </section>
 
-        {/* Latest Family Notifications & Online Classes */}
-        <div className="lg:col-span-5 space-y-6">
-          <section className="bg-white border border-[#E6ECEA] rounded-2xl p-5 sm:p-6 shadow-card">
-            <h2 className="text-base font-bold text-[#0F172A] mb-4">أحدث تنبيهات الأسرة</h2>
-            {loading ? (
-              <div className="h-32 rounded-xl bg-slate-100 animate-pulse" />
-            ) : notifications.length === 0 ? (
-              <EmptyState icon={Bell} title="لا توجد تنبيهات مسجلة حالياً" />
+        {/* Left Column (5 cols): Latest Family Alerts + Upcoming Online Classes */}
+        <div className="lg:col-span-5 space-y-5">
+          <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
+              <h2 className="text-base font-bold text-[#0F172A]">أحدث تنبيهات الأسرة</h2>
+              <Link
+                to="/parent/notifications"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+              >
+                <span>عرض الكل</span>
+                <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />
+              </Link>
+            </div>
+
+            {loadingExtras ? (
+              <CardListSkeleton rows={2} />
+            ) : scopedNotifications.length === 0 ? (
+              <EmptyState
+                icon={Bell}
+                title="لا توجد تنبيهات جديدة"
+                description="ستصلك هنا تنبيهات خطط المراجعة والتقييمات الدورية لأبنائك."
+              />
             ) : (
-              <div className="space-y-3">
-                {notifications.slice(0, 4).map((n) => (
-                  <div
-                    key={n._id}
-                    className="rounded-xl border border-[#E6ECEA] p-3.5 bg-[#F7F9F8]/50"
+              <div className="space-y-2.5">
+                {scopedNotifications.slice(0, 3).map((notif) => (
+                  <Link
+                    key={notif._id}
+                    to={`/parent/notifications?id=${notif._id}`}
+                    className={`block rounded-xl border p-3.5 transition-colors ${
+                      !notif.isRead
+                        ? 'bg-[#EAF7F2]/35 border-[#CBEAD9] hover:bg-[#EAF7F2]/60'
+                        : 'bg-[#F8FAF9] border-[#EBF0EE] hover:bg-white'
+                    }`}
                   >
-                    <p className="text-xs font-bold text-[#0F172A]">{n.title}</p>
-                    <p className="text-xs text-slate-600 mt-1 leading-relaxed">{n.message}</p>
-                    <p className="text-[10px] text-slate-400 mt-1.5">
-                      {formatArabicDateTime(n.createdAt)}
+                    <p className="text-xs font-bold text-[#0F172A] leading-snug">{notif.title}</p>
+                    <p className="text-xs text-[#475569] mt-1 leading-relaxed line-clamp-2">
+                      {notif.message}
                     </p>
-                  </div>
+                    <p className="text-[11px] text-[#64748B] mt-1.5">
+                      {formatArabicDateTime(notif.createdAt)}
+                    </p>
+                  </Link>
                 ))}
               </div>
             )}
           </section>
 
-          {onlineClasses.length > 0 && (
-            <section className="bg-white border border-[#E6ECEA] rounded-2xl p-5 sm:p-6 shadow-card">
-              <div className="flex items-center justify-between mb-3">
+          <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
+              <div className="flex items-center gap-2">
+                <Video className="w-4 h-4 text-[#0D7A5F]" strokeWidth={1.65} />
                 <h2 className="text-base font-bold text-[#0F172A]">الحصص المباشرة القادمة</h2>
-                <Video className="w-4 h-4 text-[#0D7A5F]" />
               </div>
+              <Link
+                to="/parent/online-classes"
+                className="text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+              >
+                كل المواعيد
+              </Link>
+            </div>
+
+            {loadingExtras ? (
+              <CardListSkeleton rows={2} />
+            ) : scopedOnlineClasses.length === 0 ? (
+              <EmptyState
+                icon={Video}
+                title="لا توجد حصص مرئية قادمة"
+                description="ستظهر هنا مواعيد الحصص المباشرة المجدولة لحلقات الأبناء."
+              />
+            ) : (
               <div className="space-y-2.5">
-                {onlineClasses.map((cls) => (
+                {scopedOnlineClasses.slice(0, 3).map((cls) => (
                   <div
                     key={cls._id}
-                    className="rounded-xl border border-[#E6ECEA] p-3.5 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 flex items-center justify-between gap-3"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-[#0F172A] truncate">{cls.title}</p>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        {formatArabicDateTime(cls.scheduledAt)}
+                      <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
+                        {cls.groupId?.name || 'حلقة'} • {formatArabicDateTime(cls.scheduledAt)}
                       </p>
                     </div>
-                    <a
-                      href={cls.meetingUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#EAF7F2] text-[#0D7A5F] text-xs font-semibold shrink-0"
+
+                    <button
+                      type="button"
+                      onClick={() => launchOnlineClass(cls)}
+                      className="px-3 py-1.5 rounded-xl border border-[#CBEAD9] bg-[#EAF7F2] hover:bg-[#DDF2E9] text-xs font-semibold text-[#0D7A5F] shrink-0 transition-colors"
                     >
-                      <span>الرابط</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
+                      فتح الرابط
+                    </button>
                   </div>
                 ))}
               </div>
-            </section>
-          )}
+            )}
+          </section>
         </div>
       </div>
+
+      <OnlineClassRoomModal
+        open={Boolean(activeJitsiClass)}
+        onClose={closeJitsiModal}
+        onlineClass={activeJitsiClass}
+        userDisplayName={userDisplayName}
+      />
     </div>
   );
 };

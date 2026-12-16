@@ -3,11 +3,13 @@ const ICON_TONES = {
   amber: 'bg-[#FFF8EB] text-[#B45309]',
   blue: 'bg-[#EFF6FF] text-[#1D4ED8]',
   rose: 'bg-[#FEF2F2] text-[#DC2626]',
+  slate: 'bg-[#F3F6F5] text-[#64748B]',
 };
 
 export const StatCard = ({
   title,
   value,
+  ltrValue = false,
   subtitle,
   subtitleTone = 'muted',
   icon: Icon,
@@ -17,14 +19,14 @@ export const StatCard = ({
 }) => {
   if (loading) {
     return (
-      <div className="bg-white border border-[#E6ECEA] rounded-2xl p-5 shadow-card animate-pulse">
+      <div className="bg-white border border-[#E3EAE6] rounded-2xl p-5 animate-pulse">
         <div className="flex items-start justify-between gap-3">
           <div className="space-y-2.5 flex-1">
-            <div className="h-3.5 w-28 bg-slate-200 rounded" />
-            <div className="h-7 w-20 bg-slate-200 rounded" />
-            <div className="h-3 w-32 bg-slate-100 rounded" />
+            <div className="h-3.5 w-28 bg-[#EBF0EE] rounded" />
+            <div className="h-7 w-20 bg-[#EBF0EE] rounded" />
+            <div className="h-3 w-32 bg-[#F3F6F5] rounded" />
           </div>
-          <div className="w-11 h-11 rounded-xl bg-slate-100 shrink-0" />
+          <div className="w-10 h-10 rounded-xl bg-[#F3F6F5] shrink-0" />
         </div>
       </div>
     );
@@ -38,32 +40,43 @@ export const StatCard = ({
       ? 'text-[#DC2626] font-semibold'
       : subtitleTone === 'amber'
       ? 'text-[#B45309] font-semibold'
-      : 'text-slate-500';
+      : 'text-[#64748B]';
+
+  const shouldForceLtr =
+    ltrValue ||
+    typeof value === 'number' ||
+    (typeof value === 'string' && /^[0-9.\s/%+-]+$/.test(value.trim()));
 
   return (
-    <div className="bg-white border border-[#E6ECEA] rounded-2xl p-5 shadow-card hover:border-[#D0DDD9] transition-colors flex flex-col justify-between">
+    <div className="bg-white border border-[#E3EAE6] rounded-2xl p-5 hover:border-[#CBD7D2] transition-colors flex flex-col justify-between">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium text-slate-500 truncate">{title}</p>
-          <p className="text-2xl sm:text-[28px] font-bold text-[#0F172A] tabular-nums mt-1.5 leading-tight">
-            {value}
-          </p>
+          <p className="text-xs font-medium text-[#64748B] truncate">{title}</p>
+          <div className="text-2xl sm:text-[26px] font-bold text-[#0F172A] mt-1.5 leading-tight">
+            {shouldForceLtr ? (
+              <span dir="ltr" className="inline-block tabular-nums">
+                {value}
+              </span>
+            ) : (
+              value
+            )}
+          </div>
         </div>
 
         {Icon && (
           <div
-            className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${iconStyle}`}
+            className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${iconStyle}`}
           >
-            <Icon className="w-5 h-5" strokeWidth={2} />
+            <Icon className="w-5 h-5" strokeWidth={1.65} />
           </div>
         )}
       </div>
 
       {(subtitle || typeof progressPercent === 'number') && (
-        <div className="mt-3.5 pt-2.5 border-t border-slate-100">
+        <div className="mt-3.5 pt-2.5 border-t border-[#EBF0EE]">
           {subtitle && <p className={`text-xs ${subColor}`}>{subtitle}</p>}
           {typeof progressPercent === 'number' && (
-            <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-2">
+            <div className="w-full h-1.5 bg-[#EBF0EE] rounded-full overflow-hidden mt-2">
               <div
                 className="h-full bg-[#0D7A5F] rounded-full transition-all duration-300"
                 style={{ width: `${Math.min(100, Math.max(0, progressPercent))}%` }}

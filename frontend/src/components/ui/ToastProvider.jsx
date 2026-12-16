@@ -1,0 +1,121 @@
+import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
+
+const ToastContext = createContext(null);
+
+const TONE_STYLES = {
+  success: {
+    container: 'bg-white border-[#CBEAD9]',
+    iconWrap: 'bg-[#EAF7F2] text-[#0D7A5F]',
+    Icon: CheckCircle2,
+  },
+  error: {
+    container: 'bg-white border-[#FECACA]',
+    iconWrap: 'bg-[#FEF2F2] text-[#DC2626]',
+    Icon: AlertCircle,
+  },
+  info: {
+    container: 'bg-white border-[#E3EAE6]',
+    iconWrap: 'bg-[#F3F6F5] text-[#475569]',
+    Icon: Info,
+  },
+};
+
+export const ToastCard = ({ item, onDismiss }) => {
+  const tone = TONE_STYLES[item.tone] || TONE_STYLES.info;
+  const Icon = tone.Icon;
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className={`pointer-events-auto w-full max-w-sm rounded-2xl border p-3.5 flex items-start gap-3 transition-all ${tone.container}`}
+    >
+      <div
+        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${tone.iconWrap}`}
+      >
+        <Icon className="w-4 h-4" strokeWidth={1.65} />
+      </div>
+
+      <div className="min-w-0 flex-1 pt-0.5">
+        {item.title && (
+          <p className="text-xs font-bold text-[#0F172A] leading-snug">{item.title}</p>
+        )}
+        <p className="text-xs text-[#475569] leading-relaxed">{item.message}</p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => onDismiss(item.id)}
+        className="p-1 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F3F6F5]"
+        aria-label="إغلاق التنبيه"
+      >
+        <X className="w-3.5 h-3.5" strokeWidth={1.65} />
+      </button>
+    </div>
+  );
+};
+
+export const ToastProvider = ({ children }) => {
+  const [toasts, setToasts] = useState([]);
+
+  const dismiss = useCallback((id) => {
+    setToasts((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const pushToast = useCallback(
+    ({ message, title = null, tone = 'info', durationMs = 3800 }) => {
+      if (!message) return;
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+      setToasts((prev) => [...prev.slice(-3), { id, title, message, tone }]);
+
+      if (durationMs > 0) {
+        window.setTimeout(() => {
+          dismiss(id);
+        }, durationMs);
+      }
+    },
+    [dismiss]
+  );
+
+  const api = useMemo(
+    () => ({
+      show: pushToast,
+      success: (message, title = null) => pushToast({ message, title, tone: 'success' }),
+      error: (message, title = null) => pushToast({ message, title, tone: 'error' }),
+      info: (message, title = null) => pushToast({ message, title, tone: 'info' }),
+      dismiss,
+    }),
+    [dismiss, pushToast]
+  );
+
+  return (
+    <ToastContext.Provider value={api}>
+      {children}
+      <div
+        className="fixed bottom-4 end-4 z-[60] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+        aria-label="إشعارات النظام الفورية"
+      >
+        {toasts.map((item) => (
+          <ToastCard key={item.id} item={item} onDismiss={dismiss} />
+        ))}
+      </div>
+    </ToastContext.Provider>
+  );
+};
+
+export const useToast = () => {
+  const ctx = useContext(ToastContext);
+  if (!ctx) {
+    return {
+      show: () => {},
+      success: () => {},
+      error: () => {},
+      info: () => {},
+      dismiss: () => {},
+    };
+  }
+  return ctx;
+};
+
+export default ToastProvider;

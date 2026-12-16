@@ -3,7 +3,7 @@ const TONE_CLASSES = {
   blue: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#DBEAFE]',
   amber: 'bg-[#FFF8EB] text-[#B45309] border-[#F5DEC0]',
   rose: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-  slate: 'bg-slate-100 text-slate-600 border-slate-200',
+  slate: 'bg-[#F3F6F5] text-[#64748B] border-[#E3EAE6]',
 };
 
 export const StatusBadge = ({ children, tone = 'emerald', dot = false, className = '' }) => {

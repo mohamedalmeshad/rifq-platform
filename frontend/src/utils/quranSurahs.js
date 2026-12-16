@@ -121,12 +121,24 @@ export const getSurahArabicName = (surahNumber, fallbackArabic = null) => {
   return name ? `سورة ${name}` : `سورة رقم ${surahNumber ?? '—'}`;
 };
 
+export const getSurahBareName = (surahNumber, fallbackArabic = null) => {
+  if (fallbackArabic) return fallbackArabic.replace(/^سورة\s+/, '');
+  return SURAH_ARABIC_NAMES[Number(surahNumber)] || `${surahNumber ?? '—'}`;
+};
+
+export const countAyahsInRange = (startAyah, endAyah) => {
+  const start = Number(startAyah);
+  const end = Number(endAyah);
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end < start) return 0;
+  return end - start + 1;
+};
+
 export const getRpiPriorityMeta = (priorityIndex = 0) => {
   const score = Number(priorityIndex) || 0;
   if (score >= 30) {
     return {
-      tier: 'CRITICAL',
-      label: 'أولوية قصوى',
+      tier: 'HIGH',
+      label: 'أولوية عالية',
       tone: 'rose',
       cardBorder: 'border-s-4 border-s-[#DC2626]',
     };
@@ -136,7 +148,7 @@ export const getRpiPriorityMeta = (priorityIndex = 0) => {
       tier: 'MODERATE',
       label: 'أولوية متوسطة',
       tone: 'amber',
-      cardBorder: 'border-s-4 border-s-[#D97706]',
+      cardBorder: 'border-s-4 border-s-[#B45309]',
     };
   }
   return {

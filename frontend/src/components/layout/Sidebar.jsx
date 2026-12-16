@@ -1,49 +1,68 @@
+import { useCallback, useEffect, useState } from 'react';
 import { NavLink } from 'react-router-dom';
-import { X, BarChart3 } from 'lucide-react';
+import { X } from 'lucide-react';
+import axiosClient from '../../api/axiosClient';
 import { useAuth } from '../../context/AuthContext';
 import { PORTAL_CONFIG } from '../../config/navigationConfig';
+import { NOTIFICATIONS_UPDATED_EVENT } from '../../utils/formatters';
 import rifqLogo from '../../assets/rifq_logo.svg';
 
 export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
-  const { user, studentMeta, branchMeta } = useAuth();
+  const { user } = useAuth();
   const roleConfig = PORTAL_CONFIG[user?.role] || PORTAL_CONFIG.STUDENT;
-  const contextCard = roleConfig.getContextCard({ user, studentMeta, branchMeta });
+  const [unreadCount, setUnreadCount] = useState(0);
+
+  const loadUnreadCount = useCallback(async () => {
+    if (!user) return;
+    try {
+      const res = await axiosClient.get('/notifications?limit=1');
+      setUnreadCount(Number(res.data?.data?.unreadCount) || 0);
+    } catch {
+      // Keep sidebar resilient
+    }
+  }, [user]);
+
+  useEffect(() => {
+    loadUnreadCount();
+    window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+  }, [loadUnreadCount]);
 
   const sidebarContent = (
-    <div className="h-full flex flex-col justify-between bg-white border-e border-[#E6ECEA] w-[272px] select-none relative overflow-hidden">
-      {/* Top Brand Header + Navigation */}
+    <div className="h-full flex flex-col justify-between bg-white border-e border-[#E3EAE6] w-[268px] select-none relative overflow-hidden">
       <div className="relative z-10">
-        {/* Brand Block */}
-        <div className="h-[76px] px-5 flex items-center justify-between border-b border-[#E6ECEA]">
+        <div className="h-[76px] px-5 flex items-center justify-between border-b border-[#E3EAE6]">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#EAF7F2]/60 border border-[#D4EDE3] p-1.5 flex items-center justify-center shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#EAF7F2] border border-[#CBEAD9] p-1.5 flex items-center justify-center shrink-0">
               <img src={rifqLogo} alt="شعار منصة رفق" className="w-full h-full object-contain" />
             </div>
             <div>
               <h1 className="text-lg font-bold text-[#0F172A] leading-tight">منصة رفق</h1>
-              <p className="text-xs text-slate-500 mt-0.5">نور الوحي</p>
+              <p className="text-xs text-[#64748B] mt-0.5">
+                {roleConfig.brandSubtitle || 'نور الوحي'}
+              </p>
             </div>
           </div>
 
           <button
             type="button"
             onClick={onCloseMobile}
-            className="lg:hidden p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+            className="lg:hidden p-2 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-[#F3F6F5]"
             aria-label="إغلاق القائمة الجانبية"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.65} />
           </button>
         </div>
 
-        {/* Dynamic Portal Label */}
         <div className="px-5 pt-5 pb-2">
-          <p className="text-xs font-semibold text-slate-400">{roleConfig.portalLabel}</p>
+          <p className="text-xs font-semibold text-[#64748B]">{roleConfig.portalLabel}</p>
         </div>
 
-        {/* Role-Scoped Navigation Links */}
         <nav className="px-3.5 space-y-1" aria-label={roleConfig.portalLabel}>
           {roleConfig.items.map((item) => {
             const Icon = item.icon;
+            const showUnreadBadge = item.isNotificationLink && unreadCount > 0;
+
             return (
               <NavLink
                 key={item.path}
@@ -51,21 +70,24 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
                 end={Boolean(item.exact)}
                 onClick={onCloseMobile}
                 className={({ isActive }) =>
-                  `group relative flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-sm transition-all ${
+                  `group relative flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-sm transition-colors ${
                     isActive
                       ? 'bg-[#EAF7F2] text-[#0D7A5F] font-semibold before:content-[""] before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-[#0D7A5F]'
-                      : 'text-slate-600 hover:bg-slate-50 hover:text-[#0F172A] font-medium'
+                      : 'text-[#475569] hover:bg-[#F8FAF9] hover:text-[#0F172A] font-medium'
                   }`
                 }
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={2} />
+                  <Icon className="w-[18px] h-[18px] shrink-0" strokeWidth={1.65} />
                   <span className="truncate">{item.label}</span>
                 </div>
 
-                {item.badgeText && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#FFF8EB] text-[#B45309] border border-[#F5DEC0] shrink-0">
-                    {item.badgeText}
+                {showUnreadBadge && (
+                  <span
+                    dir="ltr"
+                    className="inline-block tabular-nums px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF8EB] text-[#B45309] border border-[#F5DEC0] shrink-0"
+                  >
+                    {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
                 )}
               </NavLink>
@@ -74,32 +96,21 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
         </nav>
       </div>
 
-      {/* Subtle Rifq Watermark + Bottom Warm Cream Contextual Card */}
-      <div className="relative z-10 p-4 pt-8">
+      <div className="relative z-10 p-5 pointer-events-none select-none">
         <img
           src={rifqLogo}
           alt=""
           aria-hidden="true"
-          className="w-36 h-36 object-contain opacity-[0.04] mx-auto mb-3 pointer-events-none select-none"
+          className="w-28 h-28 object-contain opacity-[0.035] mx-auto"
         />
-
-        <div className="rounded-2xl bg-[#FFF8EB] border border-[#F5DEC0] p-4">
-          <div className="flex items-center gap-2 text-[#B45309] mb-1.5">
-            <BarChart3 className="w-4 h-4 shrink-0" />
-            <p className="text-xs font-bold">{contextCard.title}</p>
-          </div>
-          <p className="text-[11px] text-[#9A5B0A] leading-relaxed">{contextCard.description}</p>
-        </div>
       </div>
     </div>
   );
 
   return (
     <>
-      {/* Desktop Fixed Right Sidebar */}
       <aside className="hidden lg:block shrink-0">{sidebarContent}</aside>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div

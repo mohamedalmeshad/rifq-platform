@@ -1,114 +1,118 @@
 import {
-  LayoutGrid,
-  Sparkles,
-  ClipboardCheck,
-  BookOpen,
-  Video,
-  Users,
-  CalendarCheck2,
-  FileCheck2,
-  Building2,
-  ShieldCheck,
-  Bell,
-  GraduationCap,
   Award,
-  HeartHandshake,
+  Bell,
+  BookOpen,
+  Building2,
+  CalendarCheck2,
+  CheckCircle2,
+  ClipboardCheck,
+  FileCheck2,
+  GraduationCap,
+  Heart,
+  LayoutGrid,
+  Mic,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Video,
 } from 'lucide-react';
 
 export const PORTAL_CONFIG = {
   STUDENT: {
     portalLabel: 'بوابة الطالب',
+    brandSubtitle: 'نور الوحي',
     defaultSubtitle: 'خطوات صغيرة، وأثر يبقى. واصل رحلتك مع القرآن الكريم',
     items: [
       { label: 'الرئيسية والتحضير اليومي', path: '/student', icon: LayoutGrid, exact: true },
-      { label: 'خطة المراجعة النشطة (RPI)', path: '/student/revision-plan', icon: ClipboardCheck },
-      {
-        label: 'استوديو التسميع الذكي (AI)',
-        path: '/student/ai-studio',
-        icon: Sparkles,
-        badgeText: 'المرحلة 3',
-      },
+      { label: 'استوديو التسميع الذكي', path: '/student/ai-studio', icon: Mic },
+      { label: 'خطة المراجعة النشطة', path: '/student/revision-plan', icon: ClipboardCheck },
       { label: 'الواجبات والاختبارات', path: '/student/assignments', icon: BookOpen },
       { label: 'الحصص المباشرة والتقييمات', path: '/student/classes-evaluations', icon: Video },
+      {
+        label: 'الإشعارات',
+        path: '/student/notifications',
+        icon: Bell,
+        isNotificationLink: true,
+      },
     ],
-    getContextCard: ({ studentMeta }) => {
-      const isMinor = studentMeta && studentMeta.isIndependent === false;
-      if (isMinor) {
-        return {
-          title: 'بمتابعة ولي الأمر',
-          description: 'تصلك وتصل لولي أمرك إشعارات الحضور وخطط المراجعة الذكية أولاً بأول.',
-        };
-      }
-      return {
-        title: 'لوحة المتابعة الذاتية',
-        description: 'تصلك إشعارات الحضور وخطط المراجعة والتقييمات المعتمدة مباشرة.',
-      };
-    },
   },
 
   TEACHER: {
     portalLabel: 'بوابة المعلم',
-    defaultSubtitle: 'كل ما تحتاجه لإدارة حلقات اليوم والتسميع والتصحيح في مكان واحد',
+    brandSubtitle: 'نور الوحي',
+    defaultSubtitle: 'إدارة الحلقات والتسميع والتصحيح في مساحة واحدة',
     items: [
       { label: 'الرئيسية', path: '/teacher', icon: LayoutGrid, exact: true },
       { label: 'حلقاتي', path: '/teacher/groups', icon: Users },
       { label: 'الجلسات والحضور', path: '/teacher/sessions', icon: CalendarCheck2 },
-      { label: 'التسميع وخطط الـ RPI', path: '/teacher/rpi-studio', icon: Sparkles },
+      { label: 'التسميع وخطط المراجعة', path: '/teacher/rpi-studio', icon: Sparkles },
       { label: 'الواجبات والتصحيح', path: '/teacher/assignments', icon: FileCheck2 },
       { label: 'الحصص المباشرة', path: '/teacher/online-classes', icon: Video },
+      {
+        label: 'الإشعارات',
+        path: '/teacher/notifications',
+        icon: Bell,
+        isNotificationLink: true,
+      },
     ],
-    getContextCard: () => ({
-      title: 'رِفقٌ في التعليم، وإتقانٌ في الأثر',
-      description: 'جميع التقييمات وخطط المراجعة الذكية تخضع لاعتمادك المباشر قبل إظهارها للطلاب.',
-    }),
   },
 
   MANAGER: {
     portalLabel: 'بوابة مدير الفرع',
-    defaultSubtitle: 'متابعة الحلقات والمعلمين وانتظام الطلاب داخل نطاق الفرع',
+    brandSubtitle: 'إدارة الفرع',
+    defaultSubtitle: 'متابعة الحلقات والمعلمين وانتظام الطلاب في الفرع',
     items: [
       { label: 'الرئيسية', path: '/manager', icon: LayoutGrid, exact: true },
       { label: 'الحلقات', path: '/manager/groups', icon: BookOpen },
       { label: 'المعلمون', path: '/manager/teachers', icon: GraduationCap },
       { label: 'الطلاب وأولياء الأمور', path: '/manager/students', icon: Users },
       { label: 'التقييمات', path: '/manager/evaluations', icon: Award },
-      { label: 'الإشعارات', path: '/manager/notifications', icon: Bell },
+      {
+        label: 'الإشعارات',
+        path: '/manager/notifications',
+        icon: Bell,
+        isNotificationLink: true,
+      },
     ],
-    getContextCard: ({ branchMeta }) => ({
-      title: branchMeta?.name ? `نطاق ${branchMeta.name}` : 'عزل بيانات الفرع مفعّل',
-      description: 'تخضع كافة السجلات والحلقات لسياسة العزل الصارم لبيانات الفرع.',
-    }),
   },
 
   ADMIN: {
     portalLabel: 'بوابة مدير النظام',
-    defaultSubtitle: 'الحوكمة الشاملة للفروع والحسابات وسجلات التدقيق الأمني',
+    brandSubtitle: 'الإدارة العامة',
+    defaultSubtitle: 'إدارة الفروع والحسابات ومتابعة نشاط المنصة',
     items: [
       { label: 'الرئيسية', path: '/admin', icon: LayoutGrid, exact: true },
       { label: 'الفروع', path: '/admin/branches', icon: Building2 },
       { label: 'المستخدمون', path: '/admin/users', icon: Users },
-      { label: 'سجل التدقيق (Audits)', path: '/admin/audits', icon: ShieldCheck },
-      { label: 'الإشعارات', path: '/admin/notifications', icon: Bell },
+      { label: 'سجل النشاط', path: '/admin/audits', icon: ShieldCheck },
+      {
+        label: 'الإشعارات',
+        path: '/admin/notifications',
+        icon: Bell,
+        isNotificationLink: true,
+      },
     ],
-    getContextCard: () => ({
-      title: 'حوكمة الأكاديمية الشاملة',
-      description: 'إشراف مركزي كامل على جميع الفروع والصلاحيات وسجل التدقيق الأمني.',
-    }),
   },
 
   PARENT: {
-    portalLabel: 'بوابة ولي الأمر',
-    defaultSubtitle: 'متابعة هادئة ومطمئنة لحفظ الأبناء وانتظام حضورهم وتقييماتهم',
+    portalLabel: 'مساحة ولي الأمر',
+    brandSubtitle: 'مساحة ولي الأمر',
+    defaultSubtitle: 'متابعة هادئة لحفظ الأبناء وانتظام حضورهم وتقييماتهم',
     items: [
-      { label: 'الرئيسية', path: '/parent', icon: LayoutGrid, exact: true },
-      { label: 'أبنائي', path: '/parent/children', icon: HeartHandshake },
-      { label: 'خطط المراجعة', path: '/parent/revision-plans', icon: ClipboardCheck },
-      { label: 'الحضور والتقييمات', path: '/parent/attendance-evaluations', icon: Award },
-      { label: 'الإشعارات', path: '/parent/notifications', icon: Bell },
+      { label: 'متابعة الأبناء', path: '/parent', icon: Heart, exact: true },
+      { label: 'التقييمات والسجل القرآني', path: '/parent/evaluations', icon: Award },
+      {
+        label: 'الحضور والواجبات',
+        path: '/parent/attendance-assignments',
+        icon: CheckCircle2,
+      },
+      { label: 'الحصص المباشرة', path: '/parent/online-classes', icon: Video },
+      {
+        label: 'تنبيهات الأسرة',
+        path: '/parent/notifications',
+        icon: Bell,
+        isNotificationLink: true,
+      },
     ],
-    getContextCard: () => ({
-      title: 'متابعة أسرية مطمئنة',
-      description: 'تصلك تنبيهات خطط المراجعة المعتمدة ونسب الحضور والتقييمات الدورية لأبنائك.',
-    }),
   },
 };
