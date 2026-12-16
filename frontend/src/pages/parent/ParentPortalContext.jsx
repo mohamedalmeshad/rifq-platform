@@ -4,16 +4,22 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { Outlet } from 'react-router-dom';
-import axiosClient from '../../api/axiosClient';
+import { isRequestCanceled } from '../../api/axiosClient';
+import { parentApi } from '../../api/parentApi';
+import { ChildSwitcherBar as BaseChildSwitcherBar } from '../../components/parent/ChildSwitcherBar';
+import { resolveArabicApiError } from '../../utils/formatters';
 
 const ParentPortalContext = createContext(null);
 const CHILD_SELECTION_KEY = 'rifq_parent_selected_child';
 
 export const ParentPortalProvider = ({ children: reactChildren }) => {
+  const abortRef = useRef(null);
   const [loadingChildren, setLoadingChildren] = useState(true);
+  const [childrenError, setChildrenError] = useState('');
   const [childrenList, setChildrenList] = useState([]);
   const [selectedChildId, setSelectedChildIdState] = useState(() => {
     try {
@@ -33,16 +39,22 @@ export const ParentPortalProvider = ({ children: reactChildren }) => {
   }, []);
 
   const refreshChildren = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const { signal } = controller;
+
     setLoadingChildren(true);
+    setChildrenError('');
+
     try {
-      const res = await axiosClient.get('/parents/me/children');
-      const rawChildren = Array.isArray(res.data?.data) ? res.data.data : [];
+      const rawChildren = await parentApi.listMyChildren({ signal });
+      if (signal.aborted) return;
 
       const enriched = await Promise.all(
         rawChildren.map(async (child) => {
           try {
-            const detailRes = await axiosClient.get(`/students/${child.studentId}`);
-            const detail = detailRes.data?.data;
+            const detail = await parentApi.getChildProfile(child.studentId, { signal });
             const groupsMap = new Map();
             if (detail?.primaryGroupId && typeof detail.primaryGroupId === 'object') {
               groupsMap.set(String(detail.primaryGroupId._id), detail.primaryGroupId);
@@ -56,7 +68,8 @@ export const ParentPortalProvider = ({ children: reactChildren }) => {
               ...child,
               enrolledGroups: [...groupsMap.values()],
             };
-          } catch {
+          } catch (innerErr) {
+            if (isRequestCanceled(innerErr)) throw innerErr;
             const fallbackGroups = child.primaryGroupId
               ? [
                   {
@@ -74,50 +87,74 @@ export const ParentPortalProvider = ({ children: reactChildren }) => {
         })
       );
 
+      if (signal.aborted) return;
+
       setChildrenList(enriched);
       setSelectedChildIdState((prev) => {
         if (prev === 'ALL') return 'ALL';
         const exists = enriched.some((c) => String(c.studentId) === String(prev));
         return exists ? prev : 'ALL';
       });
-    } catch {
-      setChildrenList([]);
+    } catch (err) {
+      if (isRequestCanceled(err)) return;
+      setChildrenError(
+        resolveArabicApiError(err, 'تعذّر تحميل بيانات الأبناء المرتبطين بالحساب.')
+      );
     } finally {
-      setLoadingChildren(false);
+      if (!signal.aborted) {
+        setLoadingChildren(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     refreshChildren();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [refreshChildren]);
 
-  const visibleChildren = useMemo(() => {
-    if (selectedChildId === 'ALL') return childrenList;
-    const match = childrenList.find((c) => String(c.studentId) === String(selectedChildId));
-    return match ? [match] : childrenList;
+  const effectiveSelectedId = useMemo(() => {
+    if (selectedChildId === 'ALL') return 'ALL';
+    return childrenList.some((c) => String(c.studentId) === String(selectedChildId))
+      ? selectedChildId
+      : 'ALL';
   }, [childrenList, selectedChildId]);
 
+  const visibleChildren = useMemo(() => {
+    if (effectiveSelectedId === 'ALL') return childrenList;
+    const match = childrenList.find(
+      (c) => String(c.studentId) === String(effectiveSelectedId)
+    );
+    return match ? [match] : childrenList;
+  }, [childrenList, effectiveSelectedId]);
+
   const selectedChild = useMemo(() => {
-    if (selectedChildId === 'ALL') return null;
-    return childrenList.find((c) => String(c.studentId) === String(selectedChildId)) || null;
-  }, [childrenList, selectedChildId]);
+    if (effectiveSelectedId === 'ALL') return null;
+    return (
+      childrenList.find((c) => String(c.studentId) === String(effectiveSelectedId)) ||
+      null
+    );
+  }, [childrenList, effectiveSelectedId]);
 
   const value = useMemo(
     () => ({
       loadingChildren,
+      childrenError,
       childrenList,
       visibleChildren,
       selectedChild,
-      selectedChildId,
+      selectedChildId: effectiveSelectedId,
       setSelectedChildId,
       refreshChildren,
     }),
     [
+      childrenError,
       childrenList,
+      effectiveSelectedId,
       loadingChildren,
       refreshChildren,
       selectedChild,
-      selectedChildId,
       setSelectedChildId,
       visibleChildren,
     ]
@@ -134,49 +171,13 @@ export const useParentPortal = () => useContext(ParentPortalContext);
 
 export const ChildSwitcherBar = () => {
   const ctx = useParentPortal();
-  if (!ctx || ctx.loadingChildren || ctx.childrenList.length === 0) return null;
-
-  const { childrenList, selectedChildId, setSelectedChildId } = ctx;
-
+  if (!ctx) return null;
   return (
-    <div
-      className="flex items-center flex-wrap gap-2"
-      role="tablist"
-      aria-label="اختيار الابن للمتابعة"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={selectedChildId === 'ALL'}
-        onClick={() => setSelectedChildId('ALL')}
-        className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors ${
-          selectedChildId === 'ALL'
-            ? 'bg-[#0D7A5F] text-white border-[#0D7A5F]'
-            : 'bg-white text-[#475569] border-[#E3EAE6] hover:bg-[#F8FAF9]'
-        }`}
-      >
-        كل الأبناء
-      </button>
-
-      {childrenList.map((child) => {
-        const isActive = String(selectedChildId) === String(child.studentId);
-        return (
-          <button
-            key={child.studentId}
-            type="button"
-            role="tab"
-            aria-selected={isActive}
-            onClick={() => setSelectedChildId(String(child.studentId))}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors ${
-              isActive
-                ? 'bg-[#0D7A5F] text-white border-[#0D7A5F]'
-                : 'bg-white text-[#475569] border-[#E3EAE6] hover:bg-[#F8FAF9]'
-            }`}
-          >
-            {child.fullName}
-          </button>
-        );
-      })}
-    </div>
+    <BaseChildSwitcherBar
+      childrenList={ctx.childrenList}
+      selectedChildId={ctx.selectedChildId}
+      onSelectChild={ctx.setSelectedChildId}
+      loading={ctx.loadingChildren}
+    />
   );
 };

@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, Video } from 'lucide-react';
-import axiosClient from '../../api/axiosClient';
+import { isRequestCanceled } from '../../api/axiosClient';
+import { parentApi } from '../../api/parentApi';
 import { useAuth } from '../../context/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { FilterPills } from '../../components/ui/FilterPills';
+import { ErrorState } from '../../components/ui/ErrorState';
 import {
   OnlineClassRoomModal,
   getDeliveryModeLabel,
@@ -17,6 +19,7 @@ import {
   formatArabicDateTime,
   formatArabicTime,
   getUserDisplayName,
+  resolveArabicApiError,
 } from '../../utils/formatters';
 import { ChildSwitcherBar, useParentPortal } from './ParentPortalContext';
 
@@ -24,9 +27,17 @@ export const ParentOnlineClassesPage = () => {
   const { user } = useAuth();
   const userDisplayName = getUserDisplayName(user);
   const { activeJitsiClass, launchOnlineClass, closeJitsiModal } = useOnlineClassLauncher();
-  const { loadingChildren, visibleChildren, selectedChild } = useParentPortal();
+  const {
+    loadingChildren,
+    childrenError,
+    visibleChildren,
+    selectedChild,
+    refreshChildren,
+  } = useParentPortal();
+  const abortRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [onlineClasses, setOnlineClasses] = useState([]);
   const [groupFilter, setGroupFilter] = useState('ALL');
 
@@ -42,24 +53,45 @@ export const ParentOnlineClassesPage = () => {
     return [...map.values()];
   }, [visibleChildren]);
 
-  useEffect(() => {
-    setGroupFilter('ALL');
-  }, [selectedChild?.studentId]);
+  const effectiveGroupFilter = useMemo(() => {
+    if (groupFilter === 'ALL') return 'ALL';
+    return enrolledGroups.some((g) => String(g._id) === String(groupFilter))
+      ? groupFilter
+      : 'ALL';
+  }, [enrolledGroups, groupFilter]);
 
   const loadClasses = useCallback(async () => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setLoading(true);
+    setLoadError('');
+
     try {
-      const res = await axiosClient.get('/online-classes?limit=50');
-      setOnlineClasses(Array.isArray(res.data?.data) ? res.data.data : []);
-    } catch {
-      setOnlineClasses([]);
+      const list = await parentApi.listOnlineClasses(
+        { limit: 50 },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) return;
+      setOnlineClasses(list);
+    } catch (err) {
+      if (isRequestCanceled(err)) return;
+      setLoadError(
+        resolveArabicApiError(err, 'تعذّر تحميل مواعيد الحصص المباشرة حالياً.')
+      );
     } finally {
-      setLoading(false);
+      if (!controller.signal.aborted) {
+        setLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
     loadClasses();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [loadClasses]);
 
   const scopedClasses = useMemo(() => {
@@ -73,10 +105,12 @@ export const ParentOnlineClassesPage = () => {
     return onlineClasses.filter((cls) => {
       const gid = String(cls.groupId?._id || cls.groupId);
       if (allowedGroupIds.size > 0 && !allowedGroupIds.has(gid)) return false;
-      if (groupFilter !== 'ALL' && gid !== String(groupFilter)) return false;
+      if (effectiveGroupFilter !== 'ALL' && gid !== String(effectiveGroupFilter)) {
+        return false;
+      }
       return true;
     });
-  }, [groupFilter, onlineClasses, visibleChildren]);
+  }, [effectiveGroupFilter, onlineClasses, visibleChildren]);
 
   const { nextFeaturedClass, laterUpcomingClasses, pastClasses } = useMemo(() => {
     const now = Date.now();
@@ -95,20 +129,33 @@ export const ParentOnlineClassesPage = () => {
   }, [scopedClasses]);
 
   const filteredInPersonGroups = useMemo(() => {
-    if (groupFilter === 'ALL') return enrolledGroups;
-    return enrolledGroups.filter((g) => String(g._id) === String(groupFilter));
-  }, [enrolledGroups, groupFilter]);
+    if (effectiveGroupFilter === 'ALL') return enrolledGroups;
+    return enrolledGroups.filter((g) => String(g._id) === String(effectiveGroupFilter));
+  }, [effectiveGroupFilter, enrolledGroups]);
+
+  const blockingError = childrenError || loadError;
+  const subtitleText = selectedChild
+    ? `مواعيد حصص ${selectedChild.fullName} وروابط اللقاءات المباشرة في مكان واحد`
+    : 'مواعيد الحصص وروابط اللقاءات المباشرة لحلقات الأبناء في مكان واحد';
+
+  if (blockingError && !loading && !loadingChildren) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="الحصص المباشرة" subtitle={subtitleText} />
+        <ErrorState
+          message={blockingError}
+          onRetry={() => {
+            if (childrenError) refreshChildren();
+            loadClasses();
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="الحصص المباشرة"
-        subtitle={
-          selectedChild
-            ? `مواعيد حصص ${selectedChild.fullName} وروابط اللقاءات المباشرة في مكان واحد`
-            : 'مواعيد الحصص وروابط اللقاءات المباشرة لحلقات الأبناء في مكان واحد'
-        }
-      />
+      <PageHeader title="الحصص المباشرة" subtitle={subtitleText} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ChildSwitcherBar />
@@ -117,7 +164,7 @@ export const ParentOnlineClassesPage = () => {
           <FilterPills
             size="sm"
             variant="soft"
-            value={groupFilter}
+            value={effectiveGroupFilter}
             onChange={setGroupFilter}
             options={[
               { value: 'ALL', label: 'كل الحلقات' },
@@ -127,7 +174,6 @@ export const ParentOnlineClassesPage = () => {
         )}
       </div>
 
-      {/* Featured Next Class Hero Card matched to 171920.png */}
       <section className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
         {loading || loadingChildren ? (
           <CardListSkeleton rows={1} />
@@ -175,9 +221,7 @@ export const ParentOnlineClassesPage = () => {
         )}
       </section>
 
-      {/* Bottom 2-Column Split matched to 171920.png */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Right Column (7 cols): Subsequent Scheduled Classes & Enrolled In-Person Tracks */}
         <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[#0F172A]">المواعيد والحلقات المجدولة</h2>
@@ -226,7 +270,8 @@ export const ParentOnlineClassesPage = () => {
 
               {filteredInPersonGroups.map((grp) => {
                 const track =
-                  TRACK_TYPE_LABELS[grp.trackType] || TRACK_TYPE_LABELS.QURAN_MEMORIZATION;
+                  TRACK_TYPE_LABELS[grp.trackType] ||
+                  TRACK_TYPE_LABELS.QURAN_MEMORIZATION;
                 return (
                   <div
                     key={grp._id}
@@ -245,7 +290,6 @@ export const ParentOnlineClassesPage = () => {
           )}
         </section>
 
-        {/* Left Column (5 cols): Past Classes matched to 171920.png */}
         <section className="lg:col-span-5 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-base font-bold text-[#0F172A]">الحصص السابقة</h2>

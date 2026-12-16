@@ -1,40 +1,71 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, BookOpen, ClipboardCheck, Mic } from 'lucide-react';
-import axiosClient from '../../api/axiosClient';
+import { isRequestCanceled } from '../../api/axiosClient';
+import { studentApi } from '../../api/studentApi';
 import { useAuth } from '../../context/AuthContext';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
+import { ErrorState } from '../../components/ui/ErrorState';
 import { getRpiPriorityMeta, getSurahArabicName } from '../../utils/quranSurahs';
+import { resolveArabicApiError } from '../../utils/formatters';
 
 export const StudentAiStudioPage = () => {
   const { user } = useAuth();
   const studentId = user?.profileId;
+  const abortRef = useRef(null);
 
+  const [loadError, setLoadError] = useState('');
   const [activePlan, setActivePlan] = useState(null);
   const [latestProgress, setLatestProgress] = useState([]);
 
   const loadContext = useCallback(async () => {
+    abortRef.current?.abort();
     if (!studentId) return;
-    const [plansRes, progRes] = await Promise.allSettled([
-      axiosClient.get(`/students/${studentId}/revision-plans?status=ACTIVE`),
-      axiosClient.get(`/students/${studentId}/quran-progress?limit=10`),
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const { signal } = controller;
+
+    setLoadError('');
+
+    const results = await Promise.allSettled([
+      studentApi.listRevisionPlans(studentId, { status: 'ACTIVE' }, { signal }),
+      studentApi.listQuranProgress(studentId, { limit: 10 }, { signal }),
     ]);
 
-    if (plansRes.status === 'fulfilled') {
-      const plans = Array.isArray(plansRes.value.data?.data) ? plansRes.value.data.data : [];
-      setActivePlan(plans.find((p) => p.status === 'ACTIVE') || null);
+    if (signal.aborted) return;
+
+    const nonCanceledFailures = results.filter(
+      (r) => r.status === 'rejected' && !isRequestCanceled(r.reason)
+    );
+    const anyFulfilled = results.some((r) => r.status === 'fulfilled');
+
+    if (!anyFulfilled && nonCanceledFailures.length > 0) {
+      setLoadError(
+        resolveArabicApiError(
+          nonCanceledFailures[0].reason,
+          'تعذّر تحميل بيانات الورد المقترح حالياً.'
+        )
+      );
+      return;
     }
 
+    const [plansRes, progRes] = results;
+
+    if (plansRes.status === 'fulfilled') {
+      setActivePlan(plansRes.value.find((p) => p.status === 'ACTIVE') || null);
+    }
     if (progRes.status === 'fulfilled') {
-      setLatestProgress(
-        Array.isArray(progRes.value.data?.data) ? progRes.value.data.data : []
-      );
+      setLatestProgress(progRes.value);
     }
   }, [studentId]);
 
   useEffect(() => {
     loadContext();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [loadContext]);
 
   const suggestedWard = useMemo(() => {
@@ -76,24 +107,39 @@ export const StudentAiStudioPage = () => {
     return anyWithNote ? anyWithNote.notes.trim() : null;
   }, [latestProgress, suggestedWard]);
 
+  const backAction = (
+    <Link
+      to="/student"
+      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0D7A5F] transition-colors"
+    >
+      <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.65} />
+      <span>العودة للرئيسية</span>
+    </Link>
+  );
+
+  if (loadError) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          kicker="الرئيسية / استوديو التسميع الذكي"
+          title="استوديو التسميع الذكي"
+          subtitle="تدرّب بثقة واستعد لتسميع وردك بإشراف واعتماد معلم الحلقة"
+          actions={backAction}
+        />
+        <ErrorState message={loadError} onRetry={loadContext} />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader
         kicker="الرئيسية / استوديو التسميع الذكي"
         title="استوديو التسميع الذكي"
         subtitle="تدرّب بثقة واستعد لتسميع وردك بإشراف واعتماد معلم الحلقة"
-        actions={
-          <Link
-            to="/student"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0D7A5F] transition-colors"
-          >
-            <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.65} />
-            <span>العودة للرئيسية</span>
-          </Link>
-        }
+        actions={backAction}
       />
 
-      {/* 3-Step Visual Journey Overview matched to 173245.png */}
       <div className="bg-white border border-[#E3EAE6] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
         {[
           {
@@ -118,7 +164,9 @@ export const StudentAiStudioPage = () => {
           <div
             key={item.step}
             className={`rounded-xl p-3 flex items-center gap-3 ${
-              item.active ? 'bg-[#EAF7F2]/60 border border-[#CBEAD9]' : 'bg-[#F8FAF9] border border-[#EBF0EE]'
+              item.active
+                ? 'bg-[#EAF7F2]/60 border border-[#CBEAD9]'
+                : 'bg-[#F8FAF9] border border-[#EBF0EE]'
             }`}
           >
             <div
@@ -138,9 +186,7 @@ export const StudentAiStudioPage = () => {
         ))}
       </div>
 
-      {/* Main 2-Column Studio Architecture matched to 173245.png */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Right Column: Session Context + Preparation Tips + Real Teacher Reminder */}
         <div className="lg:col-span-4 space-y-5">
           <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 space-y-3">
             <div>
@@ -167,7 +213,9 @@ export const StudentAiStudioPage = () => {
                 </div>
                 <div className="py-2.5 flex items-center justify-between">
                   <span className="text-[#64748B]">أولوية المراجعة</span>
-                  <span className="font-bold text-[#0D7A5F]">{suggestedWard.priorityLabel}</span>
+                  <span className="font-bold text-[#0D7A5F]">
+                    {suggestedWard.priorityLabel}
+                  </span>
                 </div>
               </div>
             ) : (
@@ -206,7 +254,9 @@ export const StudentAiStudioPage = () => {
                 </span>
                 <div>
                   <p className="text-xs font-bold text-[#0F172A]">{tip.title}</p>
-                  <p className="text-[11px] text-[#64748B] mt-0.5 leading-relaxed">{tip.desc}</p>
+                  <p className="text-[11px] text-[#64748B] mt-0.5 leading-relaxed">
+                    {tip.desc}
+                  </p>
                 </div>
               </div>
             ))}
@@ -216,12 +266,13 @@ export const StudentAiStudioPage = () => {
             <section className="rounded-2xl border border-[#F5DEC0] bg-[#FFF8EB] p-5 space-y-1.5">
               <p className="text-xs font-bold text-[#B45309]">تذكير من معلمك</p>
               <p className="text-xs text-[#78350F] leading-relaxed">{teacherNote}</p>
-              <p className="text-[11px] text-[#B45309]/80 pt-1">من ملاحظات جلساتك السابقة</p>
+              <p className="text-[11px] text-[#B45309]/80 pt-1">
+                من ملاحظات جلساتك السابقة
+              </p>
             </section>
           )}
         </div>
 
-        {/* Left Main Studio Column: Serene Honest Coming-Soon Preview */}
         <section className="lg:col-span-8 bg-white border border-[#E3EAE6] rounded-2xl p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[380px]">
           <StatusBadge tone="emerald">قريباً</StatusBadge>
 

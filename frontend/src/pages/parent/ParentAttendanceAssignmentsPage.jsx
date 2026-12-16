@@ -1,84 +1,117 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, BookOpen, CalendarCheck2, CheckCircle2, Clock } from 'lucide-react';
-import axiosClient from '../../api/axiosClient';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, BookOpen, CheckCircle2, Clock } from 'lucide-react';
+import { isRequestCanceled } from '../../api/axiosClient';
+import { parentApi } from '../../api/parentApi';
 import { StatCard } from '../../components/common/StatCard';
-import { StatusBadge } from '../../components/common/StatusBadge';
-import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader } from '../../components/ui/PageHeader';
-import { FilterPills } from '../../components/ui/FilterPills';
-import { CardListSkeleton, KpiRowSkeleton, TableSkeleton } from '../../components/ui/Skeleton';
-import { getSurahArabicName } from '../../utils/quranSurahs';
-import {
-  ASSIGNMENT_TYPE_LABELS,
-  TRACK_TYPE_LABELS,
-  formatArabicDateTime,
-} from '../../utils/formatters';
+import { ErrorState } from '../../components/ui/ErrorState';
+import { KpiRowSkeleton } from '../../components/ui/Skeleton';
+import { ParentGroupAttendanceTable } from '../../components/parent/ParentGroupAttendanceTable';
+import { ParentAssignmentsCard } from '../../components/parent/ParentAssignmentsCard';
+import { formatArabicDateTime, resolveArabicApiError } from '../../utils/formatters';
 import { ChildSwitcherBar, useParentPortal } from './ParentPortalContext';
 
+const EMPTY_ATTENDANCE = {
+  totalSessions: 0,
+  counts: { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 },
+  attendancePercentage: 0,
+};
+
 export const ParentAttendanceAssignmentsPage = () => {
-  const { loadingChildren, visibleChildren, selectedChild } = useParentPortal();
+  const {
+    loadingChildren,
+    childrenError,
+    visibleChildren,
+    selectedChild,
+    refreshChildren,
+  } = useParentPortal();
+  const abortRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
-  const [overallAttendance, setOverallAttendance] = useState({
-    totalSessions: 0,
-    counts: { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 },
-    attendancePercentage: 0,
-  });
+  const [loadError, setLoadError] = useState('');
+  const [overallAttendance, setOverallAttendance] = useState(EMPTY_ATTENDANCE);
   const [groupAttendanceRows, setGroupAttendanceRows] = useState([]);
   const [assignments, setAssignments] = useState([]);
-  const [assignmentFilter, setAssignmentFilter] = useState('ALL');
 
   const loadData = useCallback(async () => {
+    abortRef.current?.abort();
+
     if (loadingChildren) return;
     if (!visibleChildren.length) {
-      setOverallAttendance({
-        totalSessions: 0,
-        counts: { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 },
-        attendancePercentage: 0,
-      });
+      setOverallAttendance(EMPTY_ATTENDANCE);
       setGroupAttendanceRows([]);
       setAssignments([]);
       setLoading(false);
       return;
     }
 
-    setLoading(true);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const { signal } = controller;
 
-    const [childSummaryResults, perGroupResults, assignRes] = await Promise.all([
+    setLoading(true);
+    setLoadError('');
+
+    const [childSummaryResults, perGroupResults, assignOutcome] = await Promise.all([
       Promise.allSettled(
         visibleChildren.map((child) =>
-          axiosClient.get(`/students/${child.studentId}/attendance-summary`)
+          parentApi.getChildAttendanceSummary(child.studentId, {}, { signal })
         )
       ),
       Promise.all(
         visibleChildren.flatMap((child) =>
           (child.enrolledGroups || []).map(async (grp) => {
             try {
-              const res = await axiosClient.get(
-                `/students/${child.studentId}/attendance-summary?groupId=${grp._id}`
+              const summary = await parentApi.getChildAttendanceSummary(
+                child.studentId,
+                { groupId: grp._id },
+                { signal }
               );
               return {
                 key: `${child.studentId}_${grp._id}`,
                 childName: child.fullName,
                 groupName: grp.name,
                 trackType: grp.trackType,
-                ...(res.data?.data || {}),
+                ...(summary || {}),
               };
-            } catch {
+            } catch (err) {
+              if (isRequestCanceled(err)) return null;
               return null;
             }
           })
         )
       ),
-      axiosClient.get('/assignments?limit=50').catch(() => ({ data: { data: [] } })),
+      parentApi
+        .listAssignments({ limit: 50 }, { signal })
+        .then((value) => ({ status: 'fulfilled', value }))
+        .catch((reason) => ({ status: 'rejected', reason })),
     ]);
+
+    if (signal.aborted) return;
+
+    const allPrimaryOutcomes = [...childSummaryResults, assignOutcome];
+    const nonCanceledFailures = allPrimaryOutcomes.filter(
+      (r) => r.status === 'rejected' && !isRequestCanceled(r.reason)
+    );
+    const anyFulfilled = allPrimaryOutcomes.some((r) => r.status === 'fulfilled');
+
+    if (!anyFulfilled && nonCanceledFailures.length > 0) {
+      setLoadError(
+        resolveArabicApiError(
+          nonCanceledFailures[0].reason,
+          'تعذّر تحميل بيانات الحضور والواجبات حالياً.'
+        )
+      );
+      setLoading(false);
+      return;
+    }
 
     const aggCounts = { PRESENT: 0, LATE: 0, EXCUSED: 0, ABSENT: 0 };
     let totalSessions = 0;
 
     for (const res of childSummaryResults) {
-      if (res.status === 'fulfilled' && res.value.data?.data) {
-        const d = res.value.data.data;
+      if (res.status === 'fulfilled' && res.value) {
+        const d = res.value;
         totalSessions += Number(d.totalSessions) || 0;
         aggCounts.PRESENT += Number(d.counts?.PRESENT) || 0;
         aggCounts.LATE += Number(d.counts?.LATE) || 0;
@@ -100,7 +133,8 @@ export const ParentAttendanceAssignmentsPage = () => {
 
     setGroupAttendanceRows(perGroupResults.filter(Boolean));
 
-    const rawAssignments = Array.isArray(assignRes.data?.data) ? assignRes.data.data : [];
+    const rawAssignments =
+      assignOutcome.status === 'fulfilled' ? assignOutcome.value : [];
     const allowedChildIds = new Set(visibleChildren.map((c) => String(c.studentId)));
     const allowedGroupIds = new Set(
       visibleChildren.flatMap((c) => [
@@ -109,24 +143,24 @@ export const ParentAttendanceAssignmentsPage = () => {
       ])
     );
 
-    const scopedAssignments = rawAssignments.filter((a) => {
-      const targetStudent = a.studentId?._id || a.studentId;
-      const targetGroup = a.groupId?._id || a.groupId;
-      if (targetStudent) {
-        return allowedChildIds.has(String(targetStudent));
-      }
-      if (targetGroup) {
-        return allowedGroupIds.has(String(targetGroup));
-      }
-      return false;
-    });
+    setAssignments(
+      rawAssignments.filter((a) => {
+        const targetStudent = a.studentId?._id || a.studentId;
+        const targetGroup = a.groupId?._id || a.groupId;
+        if (targetStudent) return allowedChildIds.has(String(targetStudent));
+        if (targetGroup) return allowedGroupIds.has(String(targetGroup));
+        return false;
+      })
+    );
 
-    setAssignments(scopedAssignments);
     setLoading(false);
   }, [loadingChildren, visibleChildren]);
 
   useEffect(() => {
     loadData();
+    return () => {
+      abortRef.current?.abort();
+    };
   }, [loadData]);
 
   const assignmentStats = useMemo(() => {
@@ -147,33 +181,32 @@ export const ParentAttendanceAssignmentsPage = () => {
     };
   }, [assignments]);
 
-  const filteredAssignments = useMemo(() => {
-    const now = Date.now();
-    if (assignmentFilter === 'UPCOMING') {
-      return assignments.filter((a) => new Date(a.dueDate).getTime() >= now);
-    }
-    if (assignmentFilter === 'PAST_DUE') {
-      return assignments.filter((a) => new Date(a.dueDate).getTime() < now);
-    }
-    return assignments;
-  }, [assignmentFilter, assignments]);
+  const blockingError = childrenError || loadError;
+  const subtitleText = selectedChild
+    ? `متابعة انتظام ${selectedChild.fullName} والواجبات المقررة في جميع الحلقات`
+    : 'متابعة انتظام الحضور والواجبات المقررة لجميع الأبناء';
 
-  const showChildName = visibleChildren.length > 1;
+  if (blockingError && !loading && !loadingChildren) {
+    return (
+      <div className="space-y-6">
+        <PageHeader title="الحضور والواجبات" subtitle={subtitleText} />
+        <ErrorState
+          message={blockingError}
+          onRetry={() => {
+            if (childrenError) refreshChildren();
+            loadData();
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="الحضور والواجبات"
-        subtitle={
-          selectedChild
-            ? `متابعة انتظام ${selectedChild.fullName} والواجبات المقررة في جميع الحلقات`
-            : 'متابعة انتظام الحضور والواجبات المقررة لجميع الأبناء'
-        }
-      />
+      <PageHeader title="الحضور والواجبات" subtitle={subtitleText} />
 
       <ChildSwitcherBar />
 
-      {/* Top 4 KPI Cards matched to 171905.png */}
       {loading || loadingChildren ? (
         <KpiRowSkeleton count={4} />
       ) : (
@@ -226,212 +259,19 @@ export const ParentAttendanceAssignmentsPage = () => {
         </div>
       )}
 
-      {/* Main 2-Column Split matched to 171905.png */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Right Column (7 cols): Attendance Summary & Per-Group Breakdown */}
-        <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#0F172A]">سجل الحضور</h2>
-            <StatusBadge tone="slate">
-              <span dir="ltr" className="inline-block tabular-nums">
-                {overallAttendance.totalSessions}
-              </span>{' '}
-              جلسة
-            </StatusBadge>
-          </div>
+        <ParentGroupAttendanceTable
+          loading={loading || loadingChildren}
+          overallAttendance={overallAttendance}
+          groupAttendanceRows={groupAttendanceRows}
+          showChildName={visibleChildren.length > 1}
+        />
 
-          {/* 4 Inner Status Counters matched to 171905.png */}
-          <div className="grid grid-cols-4 gap-2.5 rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 text-center">
-            <div>
-              <p className="text-xs text-[#64748B]">حاضر</p>
-              <p className="text-base font-bold text-[#0D7A5F] mt-1">
-                <span dir="ltr" className="inline-block tabular-nums">
-                  {overallAttendance.counts.PRESENT}
-                </span>
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#64748B]">متأخر</p>
-              <p className="text-base font-bold text-[#B45309] mt-1">
-                <span dir="ltr" className="inline-block tabular-nums">
-                  {overallAttendance.counts.LATE}
-                </span>
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#64748B]">بعذر</p>
-              <p className="text-base font-bold text-[#475569] mt-1">
-                <span dir="ltr" className="inline-block tabular-nums">
-                  {overallAttendance.counts.EXCUSED}
-                </span>
-              </p>
-            </div>
-            <div>
-              <p className="text-xs text-[#64748B]">غائب</p>
-              <p className="text-base font-bold text-[#DC2626] mt-1">
-                <span dir="ltr" className="inline-block tabular-nums">
-                  {overallAttendance.counts.ABSENT}
-                </span>
-              </p>
-            </div>
-          </div>
-
-          {/* Per-Group Real Attendance Breakdown Table */}
-          {loading || loadingChildren ? (
-            <TableSkeleton rows={3} />
-          ) : groupAttendanceRows.length === 0 ? (
-            <EmptyState
-              icon={CalendarCheck2}
-              title="لا توجد إحصاءات حضور مسجلة بعد"
-              description="ستظهر نسب الحضور لكل حلقة هنا فور تسجيل الجلسات."
-            />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-xs text-start">
-                <thead>
-                  <tr className="border-b border-[#EBF0EE] bg-[#F8FAF9] text-[#64748B]">
-                    {showChildName && (
-                      <th className="py-3 px-3 font-semibold text-start rounded-s-xl">الطالب</th>
-                    )}
-                    <th
-                      className={`py-3 px-3 font-semibold text-start ${
-                        !showChildName ? 'rounded-s-xl' : ''
-                      }`}
-                    >
-                      الحلقة
-                    </th>
-                    <th className="py-3 px-3 font-semibold text-start">المسار</th>
-                    <th className="py-3 px-3 font-semibold text-start">الجلسات</th>
-                    <th className="py-3 px-3 font-semibold text-start">حاضر / بعذر</th>
-                    <th className="py-3 px-3 font-semibold text-start">تأخر / غياب</th>
-                    <th className="py-3 px-3 font-semibold text-start rounded-e-xl">نسبة الحضور</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EBF0EE]">
-                  {groupAttendanceRows.map((row) => {
-                    const track =
-                      TRACK_TYPE_LABELS[row.trackType] || TRACK_TYPE_LABELS.QURAN_MEMORIZATION;
-                    return (
-                      <tr key={row.key} className="hover:bg-[#F8FAF9]">
-                        {showChildName && (
-                          <td className="py-3.5 px-3 font-semibold text-[#0F172A]">
-                            {row.childName}
-                          </td>
-                        )}
-                        <td className="py-3.5 px-3 font-bold text-[#0F172A]">{row.groupName}</td>
-                        <td className="py-3.5 px-3 text-[#475569]">{track.label}</td>
-                        <td className="py-3.5 px-3 text-[#475569]">
-                          <span dir="ltr" className="inline-block tabular-nums">
-                            {row.totalSessions ?? 0}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-3 font-semibold text-[#0D7A5F]">
-                          <span dir="ltr" className="inline-block tabular-nums">
-                            {(row.counts?.PRESENT ?? 0) + (row.counts?.EXCUSED ?? 0)}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-3 text-[#475569]">
-                          <span dir="ltr" className="inline-block tabular-nums">
-                            {(row.counts?.LATE ?? 0) + (row.counts?.ABSENT ?? 0)}
-                          </span>
-                        </td>
-                        <td className="py-3.5 px-3">
-                          <StatusBadge
-                            tone={
-                              (row.totalSessions ?? 0) === 0
-                                ? 'slate'
-                                : (row.attendancePercentage ?? 0) >= 85
-                                ? 'emerald'
-                                : 'amber'
-                            }
-                          >
-                            <span dir="ltr" className="inline-block tabular-nums">
-                              {(row.totalSessions ?? 0) > 0
-                                ? `${row.attendancePercentage}%`
-                                : 'لا جلسات'}
-                            </span>
-                          </StatusBadge>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
-
-        {/* Left Column (5 cols): Assignments List matched to 171905.png */}
-        <section className="lg:col-span-5 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-            <h2 className="text-base font-bold text-[#0F172A]">الواجبات</h2>
-
-            <FilterPills
-              size="sm"
-              variant="soft"
-              value={assignmentFilter}
-              onChange={setAssignmentFilter}
-              options={[
-                { value: 'ALL', label: 'الكل', count: assignmentStats.total },
-                { value: 'UPCOMING', label: 'القادمة', count: assignmentStats.upcomingCount },
-                { value: 'PAST_DUE', label: 'منتهية الموعد', count: assignmentStats.pastDueCount },
-              ]}
-            />
-          </div>
-
-          {loading || loadingChildren ? (
-            <CardListSkeleton rows={3} />
-          ) : filteredAssignments.length === 0 ? (
-            <EmptyState
-              icon={BookOpen}
-              title="لا توجد واجبات ضمن هذا التصنيف"
-              description="ستظهر الواجبات المقررة لحلقات الأبناء هنا."
-            />
-          ) : (
-            <div className="space-y-3">
-              {filteredAssignments.map((assign) => {
-                const isUpcoming = new Date(assign.dueDate).getTime() >= Date.now();
-                return (
-                  <article
-                    key={assign._id}
-                    className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 space-y-2"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] leading-snug">
-                        {assign.title}
-                      </h3>
-                      <StatusBadge tone={isUpcoming ? 'amber' : 'slate'}>
-                        {isUpcoming ? 'متاح للتسليم' : 'انتهى الموعد'}
-                      </StatusBadge>
-                    </div>
-
-                    <p className="text-[11px] text-[#64748B]">
-                      {ASSIGNMENT_TYPE_LABELS[assign.assignmentType] || 'واجب'}
-                      {assign.groupId?.name ? ` • ${assign.groupId.name}` : ''}
-                      {assign.studentId?.fullName ? ` • ${assign.studentId.fullName}` : ''}
-                      {assign.targetSurah
-                        ? ` • ${getSurahArabicName(assign.targetSurah)}`
-                        : ''}
-                    </p>
-
-                    <p className="text-[11px] font-medium text-[#475569]">
-                      الاستحقاق: {formatArabicDateTime(assign.dueDate)} • الدرجة القصوى:{' '}
-                      <span dir="ltr" className="inline-block tabular-nums font-bold">
-                        {assign.maxScore ?? 10}
-                      </span>
-                    </p>
-
-                    {assign.instructions && (
-                      <p className="text-xs text-[#475569] pt-1 border-t border-[#E3EAE6] leading-relaxed">
-                        {assign.instructions}
-                      </p>
-                    )}
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </section>
+        <ParentAssignmentsCard
+          loading={loading || loadingChildren}
+          assignments={assignments}
+          stats={assignmentStats}
+        />
       </div>
     </div>
   );

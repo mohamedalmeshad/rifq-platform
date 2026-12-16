@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink } from 'react-router-dom';
 import { X } from 'lucide-react';
-import axiosClient from '../../api/axiosClient';
+import { isRequestCanceled } from '../../api/axiosClient';
+import { notificationsApi } from '../../api/notificationsApi';
 import { useAuth } from '../../context/AuthContext';
 import { PORTAL_CONFIG } from '../../config/navigationConfig';
 import { NOTIFICATIONS_UPDATED_EVENT } from '../../utils/formatters';
@@ -11,22 +12,44 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
   const { user } = useAuth();
   const roleConfig = PORTAL_CONFIG[user?.role] || PORTAL_CONFIG.STUDENT;
   const [unreadCount, setUnreadCount] = useState(0);
+  const abortRef = useRef(null);
 
   const loadUnreadCount = useCallback(async () => {
+    abortRef.current?.abort();
     if (!user) return;
+
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     try {
-      const res = await axiosClient.get('/notifications?limit=1');
-      setUnreadCount(Number(res.data?.data?.unreadCount) || 0);
-    } catch {
-      // Keep sidebar resilient
+      const payload = await notificationsApi.listNotifications(
+        { limit: 1 },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) return;
+      setUnreadCount(payload.unreadCount);
+    } catch (err) {
+      if (isRequestCanceled(err)) return;
     }
   }, [user]);
 
   useEffect(() => {
     loadUnreadCount();
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
-    return () => window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+    return () => {
+      abortRef.current?.abort();
+      window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+    };
   }, [loadUnreadCount]);
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleEscape = (event) => {
+      if (event.key === 'Escape') onCloseMobile?.();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [mobileOpen, onCloseMobile]);
 
   const sidebarContent = (
     <div className="h-full flex flex-col justify-between bg-white border-e border-[#E3EAE6] w-[268px] select-none relative overflow-hidden">
@@ -112,7 +135,7 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
       <aside className="hidden lg:block shrink-0">{sidebarContent}</aside>
 
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
+        <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true">
           <div
             className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
             onClick={onCloseMobile}

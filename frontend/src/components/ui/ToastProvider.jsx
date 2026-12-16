@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 
 const ToastContext = createContext(null);
@@ -58,24 +66,54 @@ export const ToastCard = ({ item, onDismiss }) => {
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+  const timersRef = useRef(new Map());
 
-  const dismiss = useCallback((id) => {
-    setToasts((prev) => prev.filter((item) => item.id !== id));
+  const clearToastTimer = useCallback((id) => {
+    const timerId = timersRef.current.get(id);
+    if (timerId) {
+      window.clearTimeout(timerId);
+      timersRef.current.delete(id);
+    }
   }, []);
+
+  useEffect(() => {
+    const activeTimers = timersRef.current;
+    return () => {
+      activeTimers.forEach((timerId) => window.clearTimeout(timerId));
+      activeTimers.clear();
+    };
+  }, []);
+
+  const dismiss = useCallback(
+    (id) => {
+      clearToastTimer(id);
+      setToasts((prev) => prev.filter((item) => item.id !== id));
+    },
+    [clearToastTimer]
+  );
 
   const pushToast = useCallback(
     ({ message, title = null, tone = 'info', durationMs = 3800 }) => {
       if (!message) return;
       const id = `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-      setToasts((prev) => [...prev.slice(-3), { id, title, message, tone }]);
+
+      setToasts((prev) => {
+        if (prev.length >= 4) {
+          const evicted = prev[0];
+          if (evicted) clearToastTimer(evicted.id);
+        }
+        return [...prev.slice(-3), { id, title, message, tone }];
+      });
 
       if (durationMs > 0) {
-        window.setTimeout(() => {
-          dismiss(id);
+        const timerId = window.setTimeout(() => {
+          timersRef.current.delete(id);
+          setToasts((prev) => prev.filter((item) => item.id !== id));
         }, durationMs);
+        timersRef.current.set(id, timerId);
       }
     },
-    [dismiss]
+    [clearToastTimer]
   );
 
   const api = useMemo(

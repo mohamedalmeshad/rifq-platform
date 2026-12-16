@@ -3,6 +3,12 @@ import axios from 'axios';
 export const AUTH_STORAGE_KEY = 'rifq_auth_session';
 export const AUTH_EXPIRED_EVENT = 'rifq:auth-expired';
 
+export const isRequestCanceled = (error) =>
+  axios.isCancel(error) ||
+  error?.code === 'ERR_CANCELED' ||
+  error?.name === 'CanceledError' ||
+  error?.name === 'AbortError';
+
 export const getStoredSession = () => {
   try {
     const raw =
@@ -47,6 +53,10 @@ axiosClient.interceptors.request.use(
 axiosClient.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (isRequestCanceled(error)) {
+      return Promise.reject(error);
+    }
+
     const status = error.response?.status;
     const requestUrl = error.config?.url || '';
     const isLoginEndpoint = requestUrl.includes('/auth/login');
