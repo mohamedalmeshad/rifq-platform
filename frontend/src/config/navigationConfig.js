@@ -46,7 +46,7 @@ export const PORTAL_CONFIG = {
       { label: 'الجلسات والحضور', path: '/teacher/sessions', icon: CalendarCheck2 },
       { label: 'التسميع وخطط المراجعة', path: '/teacher/rpi-studio', icon: ClipboardCheck },
       { label: 'الواجبات والتصحيح', path: '/teacher/assignments', icon: FileCheck2 },
-      { label: 'الحصص المباشرة', path: '/teacher/online-classes', icon: Video },
+      { label: 'الحصص المباشرة والتقييمات', path: '/teacher/online-classes', icon: Video },
       {
         label: 'الإشعارات',
         path: '/teacher/notifications',

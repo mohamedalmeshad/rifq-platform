@@ -30,8 +30,15 @@ import { ParentOnlineClassesPage } from './pages/parent/ParentOnlineClassesPage'
 import { NotificationsPage } from './pages/shared/NotificationsPage';
 import { SectionPlaceholder } from './pages/shared/SectionPlaceholder';
 
-// Intact Dashboards for Batches 2 & 3
+// Teacher Portal Pages (Batch 2)
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
+import { TeacherGroupsPage } from './pages/teacher/TeacherGroupsPage';
+import { TeacherSessionsAttendancePage } from './pages/teacher/TeacherSessionsAttendancePage';
+import { TeacherRecitationPlansPage } from './pages/teacher/TeacherRecitationPlansPage';
+import { TeacherAssignmentsPage } from './pages/teacher/TeacherAssignmentsPage';
+import { TeacherOnlineClassesEvaluationsPage } from './pages/teacher/TeacherOnlineClassesEvaluationsPage';
+
+// Intact Dashboards for Batch 3
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
 import { AdminDashboard } from './pages/admin/AdminDashboard';
 
@@ -64,54 +71,14 @@ const AppRoutes = () => {
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* TEACHER PORTAL — Kept Intact for Batch 2 + Shared Notifications */}
+            {/* TEACHER PORTAL — 100% Live Pages (Zero SectionPlaceholder) */}
             <Route path="/teacher" element={<RoleRoute allowedRoles={['TEACHER']} />}>
               <Route index element={<TeacherDashboard />} />
-              <Route
-                path="groups"
-                element={
-                  <SectionPlaceholder
-                    title="حلقاتي والمسارات التعليمية"
-                    subtitle="بطاقات الحلقات المسندة إليك ومواعيدها وأعداد طلابها متاحة في لوحة المعلم الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="sessions"
-                element={
-                  <SectionPlaceholder
-                    title="الجلسات وسجل الحضور"
-                    subtitle="سجل الجلسات المنعقدة متاح في اللوحة الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="rpi-studio"
-                element={
-                  <SectionPlaceholder
-                    title="التسميع وخطط المراجعة"
-                    subtitle="مساحة إعداد خطط المراجعة واعتمادها وتسجيل التسميع اليومي للطلاب."
-                  />
-                }
-              />
-              <Route
-                path="assignments"
-                element={
-                  <SectionPlaceholder
-                    title="الواجبات والتصحيح"
-                    subtitle="يمكنك استعراض تسليمات الطلاب ورصد الدرجات والملاحظات من قسم الواجبات في لوحة المعلم الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="online-classes"
-                element={
-                  <SectionPlaceholder
-                    title="إدارة الحصص المباشرة"
-                    subtitle="روابط اللقاءات المباشرة للحصص القادمة متاحة للبدء الفوري من اللوحة الرئيسية."
-                  />
-                }
-              />
+              <Route path="groups" element={<TeacherGroupsPage />} />
+              <Route path="sessions" element={<TeacherSessionsAttendancePage />} />
+              <Route path="rpi-studio" element={<TeacherRecitationPlansPage />} />
+              <Route path="assignments" element={<TeacherAssignmentsPage />} />
+              <Route path="online-classes" element={<TeacherOnlineClassesEvaluationsPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 

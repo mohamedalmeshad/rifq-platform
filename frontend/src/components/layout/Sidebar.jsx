@@ -69,18 +69,18 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
   }, [mobileOpen, onCloseMobile]);
 
   const sidebarContent = (
-    <div className="h-full flex flex-col bg-surface border-e border-hairline w-[264px] select-none">
+    <div className="h-full flex flex-col bg-surface border-e border-hairline w-[272px] select-none">
       <div className="h-[72px] px-5 flex items-center justify-between border-b border-hairline shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-canvas border border-hairline p-1.5 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-surface border border-hairline p-1.5 flex items-center justify-center shrink-0">
             <img src={rifqLogo} alt="شعار منصة رفق" className="w-full h-full object-contain" />
           </div>
-          <div className="min-w-0">
-            <h1 className="font-quran text-xl font-bold text-ink leading-none truncate">
-              منصة رفق
+          <div className="min-w-0 flex flex-col justify-center">
+            <h1 className="text-xl font-bold text-brand leading-tight truncate">
+              رفق
             </h1>
-            <p className="text-xs text-ink-muted mt-1 truncate">
-              {roleConfig.brandSubtitle || 'نور الوحي'}
+            <p className="text-[11px] text-ink-muted leading-snug mt-0.5 truncate">
+              منصة الحلقات القرآنية
             </p>
           </div>
         </div>

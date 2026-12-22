@@ -215,6 +215,9 @@ export const resolveArabicApiError = (error, fallback = 'تعذّر إتمام �
   if (code === 'ASSIGNMENT_LIVE_AUDIO_REQUIRED') {
     return 'يتطلب هذا الواجب تسجيلاً صوتياً مباشراً من داخل المنصة.';
   }
+  if (code === 'QURAN_INVALID_AYAH_RANGE') {
+    return 'نطاق الآيات المحدد غير صالح لهذه السورة.';
+  }
   if (code === 'REVISION_PLAN_IMMUTABLE') {
     return 'اكتملت هذه الخطة ولا يمكن تعديل عناصرها.';
   }
