@@ -17,13 +17,11 @@ export const AssignmentSubmissionsPanel = ({
 }) => {
   if (!assignment) {
     return (
-      <section className="bg-surface border border-hairline rounded-2xl p-6">
-        <EmptyState
-          icon={FileCheck2}
-          title="اختر واجباً لعرض تسليمات الطلاب"
-          description="حدد أحد الواجبات من القائمة لاستعراض إجابات الطلاب والاستماع للتلاوات المسجلة ورصد الدرجات."
-        />
-      </section>
+      <EmptyState
+        icon={FileCheck2}
+        title="اختر واجباً لعرض تسليمات الطلاب"
+        description="حدد أحد الواجبات من القائمة لاستعراض إجابات الطلاب والاستماع للتلاوات المسجلة ورصد الدرجات."
+      />
     );
   }
 

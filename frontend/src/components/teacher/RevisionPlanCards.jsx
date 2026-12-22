@@ -214,45 +214,45 @@ export const SurahPriorityAnalyticsCard = ({ surahs = [] }) => {
       <div className="overflow-x-auto">
         <table className="w-full text-start border-collapse">
           <thead>
-            <tr className="border-b border-hairline text-xs font-semibold text-ink-muted">
-              <th className="py-2.5 px-2 text-start">السورة</th>
-              <th className="py-2.5 px-2 text-start">متوسط الحفظ</th>
-              <th className="py-2.5 px-2 text-start">متوسط التجويد</th>
-              <th className="py-2.5 px-2 text-start">الأخطاء</th>
-              <th className="py-2.5 px-2 text-start">منذ آخر مراجعة</th>
-              <th className="py-2.5 px-2 text-start">الأولوية</th>
+            <tr className="border-b border-hairline bg-canvas text-xs font-semibold text-ink-muted">
+              <th className="py-3 px-3 text-start rounded-s-xl">السورة</th>
+              <th className="py-3 px-3 text-start">متوسط الحفظ</th>
+              <th className="py-3 px-3 text-start">متوسط التجويد</th>
+              <th className="py-3 px-3 text-start">الأخطاء</th>
+              <th className="py-3 px-3 text-start">منذ آخر مراجعة</th>
+              <th className="py-3 px-3 text-start rounded-e-xl">الأولوية</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-hairline-subtle text-xs">
             {surahs.slice(0, 8).map((row) => {
               const priorityMeta = getRpiPriorityMeta(row.weaknessScore);
               return (
-                <tr key={row.surah}>
-                  <td className="py-3 px-2 font-quran text-base font-bold text-ink">
+                <tr key={row.surah} className="hover:bg-canvas transition-colors duration-150">
+                  <td className="py-3 px-3 font-quran text-base font-bold text-ink">
                     {getSurahArabicName(row.surah, row.arabicName)}
                   </td>
-                  <td className="py-3 px-2 font-semibold text-ink">
+                  <td className="py-3 px-3 font-semibold text-ink">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {row.averageScore} / 10
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-ink-muted">
+                  <td className="py-3 px-3 text-ink-muted">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {row.averageTajweedScore} / 10
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-ink-muted">
+                  <td className="py-3 px-3 text-ink-muted">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {row.totalMistakes}
                     </span>
                   </td>
-                  <td className="py-3 px-2 text-ink-muted">
+                  <td className="py-3 px-3 text-ink-muted">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {Math.round(Number(row.daysSinceLastReview) || 0)}
                     </span>{' '}
                     يوم
                   </td>
-                  <td className="py-3 px-2">
+                  <td className="py-3 px-3">
                     <StatusBadge tone={priorityMeta.tone}>{priorityMeta.label}</StatusBadge>
                   </td>
                 </tr>

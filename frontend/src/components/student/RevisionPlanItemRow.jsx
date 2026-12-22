@@ -20,10 +20,10 @@ export const RevisionPlanItemRow = ({
 
   return (
     <div
-      className={`rounded-xl border p-4 transition-colors flex flex-wrap items-center justify-between gap-3 ${
+      className={`rounded-xl border p-4 transition-colors duration-150 flex flex-wrap items-center justify-between gap-3 ${
         isSelected
-          ? 'bg-[#DDF2E9] border-[#0D7A5F]'
-          : 'bg-white border-[#E3EAE6] hover:bg-[#F8FAF9]'
+          ? 'bg-brand-soft border-brand-border'
+          : 'bg-surface border-hairline hover:bg-canvas'
       }`}
     >
       <button
@@ -35,8 +35,8 @@ export const RevisionPlanItemRow = ({
         <span
           className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
             item.isCompleted || isSelected
-              ? 'bg-[#0D7A5F] text-white'
-              : 'bg-[#EAF7F2] text-[#0D7A5F]'
+              ? 'bg-brand text-ivory'
+              : 'bg-brand-soft text-brand'
           }`}
         >
           {item.isCompleted ? (
@@ -51,17 +51,17 @@ export const RevisionPlanItemRow = ({
         <span className="min-w-0 block">
           <span
             className={`block font-quran text-lg font-bold leading-snug ${
-              item.isCompleted ? 'line-through text-[#64748B]' : 'text-[#0F172A]'
+              item.isCompleted ? 'line-through text-ink-muted' : 'text-ink'
             }`}
           >
             {getSurahArabicName(item.surah)}
           </span>
-          <span className="block text-xs text-[#64748B] mt-0.5">
+          <span className="block text-xs text-ink-muted mt-0.5">
             الآيات{' '}
             <span dir="ltr" className="inline-block tabular-nums">
               {item.startAyah}–{item.endAyah}
             </span>{' '}
-            •{' '}
+            —{' '}
             <span dir="ltr" className="inline-block tabular-nums">
               {ayahCount}
             </span>{' '}
@@ -80,10 +80,10 @@ export const RevisionPlanItemRow = ({
             type="button"
             onClick={() => onToggle(item._id)}
             disabled={isToggling}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors duration-150 ${
               item.isCompleted
-                ? 'bg-white text-[#0D7A5F] border-[#CBEAD9] hover:bg-[#F8FAF9]'
-                : 'bg-[#0D7A5F] text-white border-[#0D7A5F] hover:bg-[#0A644E]'
+                ? 'bg-surface text-brand border-brand-border hover:bg-canvas'
+                : 'bg-surface text-brand border-brand-border hover:bg-brand hover:text-ivory'
             }`}
           >
             {isToggling ? (

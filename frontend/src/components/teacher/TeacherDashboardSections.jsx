@@ -111,11 +111,11 @@ export const DashboardScheduleColumn = ({
           description="يمكنك جدولة حصة مباشرة عبر غرفة رفق أو رابط خارجي من صفحة الحصص المباشرة."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-hairline-subtle">
           {onlineClasses.slice(0, 3).map((cls) => (
             <div
               key={cls._id}
-              className="rounded-xl border border-hairline-subtle bg-canvas p-4 space-y-3"
+              className="py-3.5 first:pt-0 last:pb-0 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">

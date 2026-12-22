@@ -174,7 +174,7 @@ export const ParentOnlineClassesPage = () => {
         )}
       </div>
 
-      <section className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
+      <section className="bg-surface border border-hairline rounded-2xl p-6">
         {loading || loadingChildren ? (
           <CardListSkeleton rows={1} />
         ) : !nextFeaturedClass ? (
@@ -187,22 +187,22 @@ export const ParentOnlineClassesPage = () => {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="space-y-2">
               <div className="flex items-center flex-wrap gap-2">
-                <span className="text-xs font-bold text-[#0F172A]">الحصة القادمة</span>
+                <span className="text-xs font-bold text-ink">الحصة القادمة</span>
                 <StatusBadge tone="emerald">
                   {formatArabicDateTime(nextFeaturedClass.scheduledAt)}
                 </StatusBadge>
               </div>
 
-              <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+              <h2 className="text-lg sm:text-xl font-bold text-ink">
                 {nextFeaturedClass.title}
               </h2>
 
-              <p className="text-xs text-[#64748B]">
-                {nextFeaturedClass.groupId?.name || 'حلقة قرآنية'} •{' '}
+              <p className="text-xs text-ink-muted">
+                {nextFeaturedClass.groupId?.name || 'حلقة قرآنية'} —{' '}
                 {getDeliveryModeLabel({ meetingUrl: nextFeaturedClass.meetingUrl })}
               </p>
 
-              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-[#0D7A5F] pt-1">
+              <div className="inline-flex items-center gap-1.5 text-sm font-bold text-brand pt-1">
                 <Video className="w-4 h-4" strokeWidth={1.65} />
                 <span>{formatArabicTime(nextFeaturedClass.scheduledAt)}</span>
               </div>
@@ -212,7 +212,7 @@ export const ParentOnlineClassesPage = () => {
               <button
                 type="button"
                 onClick={() => launchOnlineClass(nextFeaturedClass)}
-                className="px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+                className="px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150"
               >
                 فتح رابط الحصة
               </button>
@@ -222,11 +222,14 @@ export const ParentOnlineClassesPage = () => {
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+        <section className="lg:col-span-7 bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#0F172A]">المواعيد والحلقات المجدولة</h2>
-            <span className="text-xs text-[#64748B]">
-              {laterUpcomingClasses.length + filteredInPersonGroups.length} عناصر
+            <h2 className="text-base font-bold text-ink">المواعيد والحلقات المجدولة</h2>
+            <span className="text-xs text-ink-muted">
+              <span dir="ltr" className="inline-block tabular-nums">
+                {laterUpcomingClasses.length + filteredInPersonGroups.length}
+              </span>{' '}
+              عناصر
             </span>
           </div>
 
@@ -239,16 +242,16 @@ export const ParentOnlineClassesPage = () => {
               description="ستظهر المواعيد القادمة هنا تباعاً."
             />
           ) : (
-            <div className="space-y-3">
+            <div className="divide-y divide-hairline-subtle">
               {laterUpcomingClasses.map((cls) => (
                 <div
                   key={cls._id}
-                  className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 flex flex-wrap items-center justify-between gap-3"
+                  className="py-3.5 first:pt-0 last:pb-0 flex flex-wrap items-center justify-between gap-3"
                 >
                   <div className="space-y-1 min-w-0">
-                    <p className="text-sm font-bold text-[#0F172A]">{cls.title}</p>
-                    <p className="text-xs text-[#64748B]">{cls.groupId?.name || 'حلقة'}</p>
-                    <p className="text-xs text-[#475569]">
+                    <p className="text-sm font-bold text-ink">{cls.title}</p>
+                    <p className="text-xs text-ink-muted">{cls.groupId?.name || 'حلقة'}</p>
+                    <p className="text-xs text-ink-muted">
                       {formatArabicDateTime(cls.scheduledAt)}
                     </p>
                   </div>
@@ -260,7 +263,7 @@ export const ParentOnlineClassesPage = () => {
                     <button
                       type="button"
                       onClick={() => launchOnlineClass(cls)}
-                      className="px-3.5 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#EAF7F2] text-xs font-semibold text-[#0D7A5F] transition-colors"
+                      className="px-3.5 py-1.5 rounded-xl border border-hairline bg-surface hover:bg-brand-soft hover:border-brand-border text-xs font-semibold text-brand transition-colors duration-150"
                     >
                       رابط الحصة
                     </button>
@@ -275,11 +278,11 @@ export const ParentOnlineClassesPage = () => {
                 return (
                   <div
                     key={grp._id}
-                    className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 flex items-center justify-between gap-3"
+                    className="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
                   >
                     <div className="space-y-1">
-                      <p className="text-sm font-bold text-[#0F172A]">{grp.name}</p>
-                      <p className="text-xs text-[#64748B]">المسار: {track.label}</p>
+                      <p className="text-sm font-bold text-ink">{grp.name}</p>
+                      <p className="text-xs text-ink-muted">المسار: {track.label}</p>
                     </div>
 
                     <StatusBadge tone="slate">حضوري</StatusBadge>
@@ -290,10 +293,10 @@ export const ParentOnlineClassesPage = () => {
           )}
         </section>
 
-        <section className="lg:col-span-5 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+        <section className="lg:col-span-5 bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold text-[#0F172A]">الحصص السابقة</h2>
-            <span className="text-xs text-[#64748B]">
+            <h2 className="text-base font-bold text-ink">الحصص السابقة</h2>
+            <span className="text-xs text-ink-muted">
               <span dir="ltr" className="inline-block tabular-nums">
                 {pastClasses.length}
               </span>{' '}
@@ -310,23 +313,23 @@ export const ParentOnlineClassesPage = () => {
               description="تُحفظ هنا سجلات اللقاءات المباشرة المنعقدة سابقاً."
             />
           ) : (
-            <div className="divide-y divide-[#EBF0EE]">
+            <div className="divide-y divide-hairline-subtle">
               {pastClasses.map((cls) => (
                 <div
                   key={cls._id}
                   className="py-3.5 first:pt-0 last:pb-0 flex items-start justify-between gap-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-bold text-[#0F172A]">{cls.title}</p>
-                    <p className="text-xs text-[#64748B] mt-0.5">
+                    <p className="text-xs sm:text-sm font-bold text-ink">{cls.title}</p>
+                    <p className="text-xs text-ink-muted mt-0.5">
                       {formatArabicDateTime(cls.scheduledAt)}
                     </p>
-                    <p className="text-[11px] text-[#64748B] mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       {cls.groupId?.name || 'حلقة'}
                     </p>
                   </div>
 
-                  <span className="text-xs font-medium text-[#64748B] shrink-0">انتهت</span>
+                  <span className="text-xs font-medium text-ink-muted shrink-0">انتهت</span>
                 </div>
               ))}
             </div>

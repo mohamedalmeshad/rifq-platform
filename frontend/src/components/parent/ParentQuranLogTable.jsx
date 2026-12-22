@@ -25,9 +25,9 @@ export const ParentQuranLogTable = ({
   }, [records, typeFilter]);
 
   return (
-    <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+    <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-        <h2 className="text-base font-bold text-[#0F172A]">السجل القرآني</h2>
+        <h2 className="text-base font-bold text-ink">السجل القرآني</h2>
 
         <FilterPills
           size="sm"
@@ -52,9 +52,9 @@ export const ParentQuranLogTable = ({
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs text-start">
+          <table className="w-full text-xs text-start border-collapse">
             <thead>
-              <tr className="border-b border-[#EBF0EE] bg-[#F8FAF9] text-[#64748B]">
+              <tr className="border-b border-hairline bg-canvas text-ink-muted">
                 <th className="py-3 px-3 font-semibold text-start rounded-s-xl">التاريخ</th>
                 {showChildColumn && (
                   <th className="py-3 px-3 font-semibold text-start">الطالب</th>
@@ -70,24 +70,24 @@ export const ParentQuranLogTable = ({
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EBF0EE]">
+            <tbody className="divide-y divide-hairline-subtle">
               {filteredRecords.map((rec) => {
                 const verifyMeta =
                   VERIFICATION_STATUS_META[rec.verificationStatus] ||
                   VERIFICATION_STATUS_META.VERIFIED;
 
                 return (
-                  <tr key={rec._id} className="hover:bg-[#F8FAF9]">
-                    <td className="py-3.5 px-3 text-[#64748B] whitespace-nowrap">
+                  <tr key={rec._id} className="hover:bg-canvas transition-colors duration-150">
+                    <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
                       {formatArabicDate(rec.createdAt)}
                     </td>
                     {showChildColumn && (
-                      <td className="py-3.5 px-3 font-semibold text-[#0F172A] whitespace-nowrap">
+                      <td className="py-3.5 px-3 font-semibold text-ink whitespace-nowrap">
                         {rec.childName}
                       </td>
                     )}
-                    <td className="py-3.5 px-3 font-quran text-base font-bold text-[#0F172A] whitespace-nowrap">
-                      {getSurahArabicName(rec.surah, rec.arabicName)} • الآيات{' '}
+                    <td className="py-3.5 px-3 font-quran text-base font-bold text-ink whitespace-nowrap">
+                      {getSurahArabicName(rec.surah, rec.arabicName)} — الآيات{' '}
                       <span
                         dir="ltr"
                         className="inline-block tabular-nums text-xs font-sans"
@@ -95,15 +95,15 @@ export const ParentQuranLogTable = ({
                         {rec.startAyah}–{rec.endAyah}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 font-semibold text-[#0D7A5F] whitespace-nowrap">
+                    <td className="py-3.5 px-3 font-semibold text-brand whitespace-nowrap">
                       {QURAN_PROGRESS_TYPE_LABELS[rec.type] || 'تسميع'}
                     </td>
-                    <td className="py-3.5 px-3 font-bold text-[#0F172A] whitespace-nowrap">
+                    <td className="py-3.5 px-3 font-bold text-ink whitespace-nowrap">
                       <span dir="ltr" className="inline-block tabular-nums">
                         {Number(rec.score).toFixed(1)} / 10
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 text-[#475569] whitespace-nowrap">
+                    <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
                       {rec.tajweedScore != null ? (
                         <span dir="ltr" className="inline-block tabular-nums">
                           {Number(rec.tajweedScore).toFixed(1)} / 10
@@ -112,17 +112,17 @@ export const ParentQuranLogTable = ({
                         '—'
                       )}
                     </td>
-                    <td className="py-3.5 px-3 text-[#475569]">
+                    <td className="py-3.5 px-3 text-ink-muted">
                       <span dir="ltr" className="inline-block tabular-nums">
                         {rec.mistakeCount ?? 0}
                       </span>
                     </td>
-                    <td className="py-3.5 px-3 text-[#475569] max-w-xs">
+                    <td className="py-3.5 px-3 text-ink-muted max-w-xs">
                       {rec.notes || '—'}
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       <div className="flex flex-col items-start gap-1">
-                        <span className="text-[11px] text-[#64748B]">
+                        <span className="text-[11px] text-ink-muted">
                           {QURAN_SOURCE_LABELS[rec.source] || 'تقييم المعلم'}
                         </span>
                         <StatusBadge tone={verifyMeta.tone}>{verifyMeta.label}</StatusBadge>

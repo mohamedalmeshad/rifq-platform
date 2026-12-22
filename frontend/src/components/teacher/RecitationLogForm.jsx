@@ -112,13 +112,11 @@ export const RecitationLogForm = ({
 
   if (!student) {
     return (
-      <section className="bg-surface border border-hairline rounded-2xl p-6">
-        <EmptyState
-          icon={BookOpen}
-          title="اختر طالباً لتسجيل تسميعه"
-          description="حدد طالباً من القائمة لتوثيق مقدار الحفظ أو المراجعة ورصد درجات التلاوة والتجويد."
-        />
-      </section>
+      <EmptyState
+        icon={BookOpen}
+        title="اختر طالباً لتسجيل تسميعه"
+        description="حدد طالباً من القائمة لتوثيق مقدار الحفظ أو المراجعة ورصد درجات التلاوة والتجويد."
+      />
     );
   }
 

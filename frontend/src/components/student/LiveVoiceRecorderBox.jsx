@@ -15,9 +15,9 @@ export const LiveVoiceRecorderBox = ({
   onTogglePauseResume,
   onResetRecording,
 }) => (
-  <div className="rounded-2xl border border-[#E3EAE6] bg-white p-5 sm:p-6 text-center space-y-4">
+  <div className="rounded-2xl border border-hairline bg-surface p-5 sm:p-6 text-center space-y-4">
     <div className="flex items-center justify-between">
-      <span className="text-xs font-bold text-[#0F172A]">تسجيل التلاوة</span>
+      <span className="text-xs font-bold text-ink">تسجيل التلاوة</span>
       {recorderPhase === 'RECORDING' ? (
         <StatusBadge tone="rose" dot>
           جارٍ التسجيل
@@ -38,29 +38,29 @@ export const LiveVoiceRecorderBox = ({
         <div
           className={`w-14 h-14 rounded-full mx-auto flex items-center justify-center ${
             recorderPhase === 'RECORDING'
-              ? 'bg-[#FEF2F2] text-[#DC2626]'
-              : 'bg-[#EAF7F2] text-[#0D7A5F]'
+              ? 'bg-status-danger-bg text-status-danger'
+              : 'bg-brand-soft text-brand'
           }`}
         >
           <Mic className="w-6 h-6" strokeWidth={1.65} />
         </div>
 
         <div>
-          <p className="text-base font-bold text-[#0F172A]">
+          <p className="text-base font-bold text-ink">
             {recorderPhase === 'RECORDING'
               ? 'تلاوتك قيد التسجيل'
               : recorderPhase === 'PAUSED'
               ? 'تم إيقاف التسجيل مؤقتاً'
               : 'جاهز لتسميع واجبك؟'}
           </p>
-          <p className="text-xs text-[#64748B] mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             {recorderPhase === 'RECORDING' || recorderPhase === 'PAUSED'
               ? 'واصل تلاوتك بهدوء، ثم أنهِ التسجيل للاستماع إليه قبل الإرسال.'
               : 'اسمح بالوصول إلى الميكروفون عند الطلب، ثم ابدأ تلاوتك.'}
           </p>
         </div>
 
-        <div className="text-2xl font-bold text-[#0F172A]">
+        <div className="text-2xl font-bold text-ink">
           <span dir="ltr" className="inline-block tabular-nums">
             {formatDurationClock(recordingSeconds)}
           </span>
@@ -71,7 +71,7 @@ export const LiveVoiceRecorderBox = ({
             <button
               type="button"
               onClick={onStartRecording}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150"
             >
               <Mic className="w-4 h-4" strokeWidth={1.65} />
               <span>ابدأ التسجيل</span>
@@ -80,7 +80,7 @@ export const LiveVoiceRecorderBox = ({
             <button
               type="button"
               onClick={onTestMicrophone}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0F172A] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink transition-colors duration-150"
             >
               <span>اختبار الميكروفون</span>
             </button>
@@ -90,7 +90,7 @@ export const LiveVoiceRecorderBox = ({
             <button
               type="button"
               onClick={onFinishForReview}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150"
             >
               <Square className="w-3.5 h-3.5" strokeWidth={1.65} />
               <span>إنهاء التسجيل ومراجعته</span>
@@ -99,7 +99,7 @@ export const LiveVoiceRecorderBox = ({
             <button
               type="button"
               onClick={onTogglePauseResume}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0F172A] transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink transition-colors duration-150"
             >
               {recorderPhase === 'PAUSED' ? (
                 <>
@@ -130,7 +130,7 @@ export const LiveVoiceRecorderBox = ({
           <button
             type="button"
             onClick={onResetRecording}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#475569]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink-muted hover:text-ink transition-colors duration-150"
           >
             <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.65} />
             <span>إعادة التسجيل</span>
@@ -140,12 +140,12 @@ export const LiveVoiceRecorderBox = ({
     )}
 
     {micError && (
-      <div className="rounded-xl border border-[#FECACA] bg-[#FEF2F2] p-3 text-start flex items-start gap-2.5">
+      <div className="rounded-xl border border-status-danger-border bg-status-danger-bg p-3 text-start flex items-start gap-2.5">
         <AlertCircle
-          className="w-4 h-4 text-[#DC2626] shrink-0 mt-0.5"
+          className="w-4 h-4 text-status-danger shrink-0 mt-0.5"
           strokeWidth={1.65}
         />
-        <div className="text-xs text-[#991B1B] leading-relaxed">
+        <div className="text-xs text-status-danger leading-relaxed">
           <p className="font-semibold">{micError}</p>
         </div>
       </div>

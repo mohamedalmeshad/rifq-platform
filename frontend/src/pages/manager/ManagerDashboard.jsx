@@ -283,12 +283,12 @@ export const ManagerDashboard = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-hairline text-xs font-semibold text-ink-muted">
-                    <th className="py-3 px-3 text-start">الطالب</th>
+                  <tr className="border-b border-hairline bg-canvas text-xs font-semibold text-ink-muted">
+                    <th className="py-3 px-3 text-start rounded-s-xl">الطالب</th>
                     <th className="py-3 px-3 text-start">العمر</th>
                     <th className="py-3 px-3 text-start">التصنيف</th>
                     <th className="py-3 px-3 text-start">الحلقة الأساسية</th>
-                    <th className="py-3 px-3 text-start">الحالة</th>
+                    <th className="py-3 px-3 text-start rounded-e-xl">الحالة</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline-subtle text-xs">

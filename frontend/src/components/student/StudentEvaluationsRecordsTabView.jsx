@@ -56,7 +56,7 @@ export const StudentEvaluationsRecordsTabView = ({
           <StatCard
             title="تأخر أو غياب"
             value={(attendance?.counts?.LATE ?? 0) + (attendance?.counts?.ABSENT ?? 0)}
-            subtitle={`${attendance?.counts?.LATE ?? 0} تأخر • ${
+            subtitle={`${attendance?.counts?.LATE ?? 0} تأخر، ${
               attendance?.counts?.ABSENT ?? 0
             } غياب`}
             icon={Clock}
@@ -73,33 +73,31 @@ export const StudentEvaluationsRecordsTabView = ({
       )}
 
       <section className="space-y-3">
-        <h2 className="text-base font-bold text-[#0F172A]">بطاقات التقييم</h2>
+        <h2 className="text-base font-bold text-ink">بطاقات التقييم</h2>
 
         {loading ? (
           <CardListSkeleton rows={2} />
         ) : evaluations.length === 0 ? (
-          <div className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
-            <EmptyState
-              icon={Award}
-              title="لم تصدر بطاقات تقييم بعد"
-              description="ستظهر التقييمات الدورية والنهائية هنا فور إصدارها من معلم الحلقة."
-            />
-          </div>
+          <EmptyState
+            icon={Award}
+            title="لم تصدر بطاقات تقييم بعد"
+            description="ستظهر التقييمات الدورية والنهائية هنا فور إصدارها من معلم الحلقة."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {evaluations.map((ev) => (
               <article
                 key={ev._id}
-                className="bg-white border border-[#E3EAE6] rounded-2xl p-5 space-y-3.5"
+                className="bg-surface border border-hairline rounded-2xl p-5 space-y-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-[#0F172A]">
-                      {EVALUATION_TYPE_LABELS[ev.type] || 'تقييم'} •{' '}
+                    <h3 className="text-sm font-bold text-ink">
+                      {EVALUATION_TYPE_LABELS[ev.type] || 'تقييم'} —{' '}
                       {ev.groupId?.name || 'الحلقة'}
                     </h3>
-                    <p className="text-xs text-[#64748B] mt-0.5">
-                      {ev.teacherId?.fullName ? `المعلم: ${ev.teacherId.fullName} • ` : ''}
+                    <p className="text-xs text-ink-muted mt-0.5">
+                      {ev.teacherId?.fullName ? `المعلم: ${ev.teacherId.fullName} — ` : ''}
                       {formatArabicDate(ev.createdAt)}
                     </p>
                   </div>
@@ -108,18 +106,18 @@ export const StudentEvaluationsRecordsTabView = ({
                   </StatusBadge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3 text-center">
-                  <div>
-                    <p className="text-[11px] text-[#64748B]">التقييم العام</p>
-                    <p className="text-sm font-bold text-[#0D7A5F] mt-0.5">
+                <div className="grid grid-cols-2 divide-x divide-x-reverse divide-hairline-subtle rounded-xl border border-hairline-subtle bg-canvas text-center">
+                  <div className="p-3">
+                    <p className="text-[11px] text-ink-muted">التقييم العام</p>
+                    <p className="text-sm font-bold text-brand mt-0.5">
                       <span dir="ltr" className="inline-block tabular-nums">
                         {Number(ev.overallScore).toFixed(1)} / 10
                       </span>
                     </p>
                   </div>
-                  <div>
-                    <p className="text-[11px] text-[#64748B]">نسبة الحضور</p>
-                    <p className="text-sm font-bold text-[#0F172A] mt-0.5">
+                  <div className="p-3">
+                    <p className="text-[11px] text-ink-muted">نسبة الحضور</p>
+                    <p className="text-sm font-bold text-ink mt-0.5">
                       <span dir="ltr" className="inline-block tabular-nums">
                         {ev.attendancePercentage != null ? `${ev.attendancePercentage}%` : '—'}
                       </span>
@@ -128,7 +126,7 @@ export const StudentEvaluationsRecordsTabView = ({
                 </div>
 
                 {ev.comments && (
-                  <p className="text-xs text-[#475569] leading-relaxed">{ev.comments}</p>
+                  <p className="text-xs text-ink-muted leading-relaxed">{ev.comments}</p>
                 )}
               </article>
             ))}
@@ -136,9 +134,9 @@ export const StudentEvaluationsRecordsTabView = ({
         )}
       </section>
 
-      <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+      <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-          <h2 className="text-base font-bold text-[#0F172A]">السجل القرآني</h2>
+          <h2 className="text-base font-bold text-ink">السجل القرآني</h2>
           <FilterPills
             size="sm"
             variant="soft"
@@ -162,9 +160,9 @@ export const StudentEvaluationsRecordsTabView = ({
           />
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-xs text-start">
+            <table className="w-full text-xs text-start border-collapse">
               <thead>
-                <tr className="border-b border-[#EBF0EE] bg-[#F8FAF9] text-[#64748B]">
+                <tr className="border-b border-hairline bg-canvas text-ink-muted">
                   <th className="py-3 px-3 font-semibold text-start rounded-s-xl">التاريخ</th>
                   <th className="py-3 px-3 font-semibold text-start">السورة والآيات</th>
                   <th className="py-3 px-3 font-semibold text-start">النوع</th>
@@ -175,32 +173,32 @@ export const StudentEvaluationsRecordsTabView = ({
                   <th className="py-3 px-3 font-semibold text-start rounded-e-xl">الحالة</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EBF0EE]">
+              <tbody className="divide-y divide-hairline-subtle">
                 {filteredQuranRecords.map((rec) => {
                   const verifyMeta =
                     VERIFICATION_STATUS_META[rec.verificationStatus] ||
                     VERIFICATION_STATUS_META.VERIFIED;
 
                   return (
-                    <tr key={rec._id} className="hover:bg-[#F8FAF9]">
-                      <td className="py-3.5 px-3 text-[#64748B] whitespace-nowrap">
+                    <tr key={rec._id} className="hover:bg-canvas transition-colors duration-150">
+                      <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
                         {formatArabicDate(rec.createdAt)}
                       </td>
-                      <td className="py-3.5 px-3 font-quran text-base font-bold text-[#0F172A] whitespace-nowrap">
-                        {getSurahArabicName(rec.surah, rec.arabicName)} • الآيات{' '}
+                      <td className="py-3.5 px-3 font-quran text-base font-bold text-ink whitespace-nowrap">
+                        {getSurahArabicName(rec.surah, rec.arabicName)} — الآيات{' '}
                         <span dir="ltr" className="inline-block tabular-nums text-xs font-sans">
                           {rec.startAyah}–{rec.endAyah}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 font-semibold text-[#0D7A5F]">
+                      <td className="py-3.5 px-3 font-semibold text-brand">
                         {QURAN_PROGRESS_TYPE_LABELS[rec.type] || 'تسميع'}
                       </td>
-                      <td className="py-3.5 px-3 font-bold text-[#0F172A] whitespace-nowrap">
+                      <td className="py-3.5 px-3 font-bold text-ink whitespace-nowrap">
                         <span dir="ltr" className="inline-block tabular-nums">
                           {Number(rec.score).toFixed(1)} / 10
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 text-[#475569] whitespace-nowrap">
+                      <td className="py-3.5 px-3 text-ink-muted whitespace-nowrap">
                         {rec.tajweedScore != null ? (
                           <span dir="ltr" className="inline-block tabular-nums">
                             {Number(rec.tajweedScore).toFixed(1)} / 10
@@ -209,17 +207,17 @@ export const StudentEvaluationsRecordsTabView = ({
                           '—'
                         )}
                       </td>
-                      <td className="py-3.5 px-3 text-[#475569]">
+                      <td className="py-3.5 px-3 text-ink-muted">
                         <span dir="ltr" className="inline-block tabular-nums">
                           {rec.mistakeCount ?? 0}
                         </span>
                       </td>
-                      <td className="py-3.5 px-3 text-[#475569] max-w-xs">
+                      <td className="py-3.5 px-3 text-ink-muted max-w-xs">
                         {rec.notes || '—'}
                       </td>
                       <td className="py-3.5 px-3 whitespace-nowrap">
                         <div className="flex flex-col items-start gap-1">
-                          <span className="text-[11px] text-[#64748B]">
+                          <span className="text-[11px] text-ink-muted">
                             {QURAN_SOURCE_LABELS[rec.source] || 'تقييم المعلم'}
                           </span>
                           <StatusBadge tone={verifyMeta.tone}>{verifyMeta.label}</StatusBadge>

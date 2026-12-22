@@ -11,9 +11,9 @@ export const StudentQuickRevisionCard = ({
   togglingItemId,
   onToggleItem,
 }) => (
-  <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+  <section className="bg-surface border border-hairline rounded-2xl p-5">
     <div className="flex items-center justify-between gap-2 mb-3.5">
-      <h3 className="text-sm font-bold text-[#0F172A]">خطة المراجعة النشطة</h3>
+      <h3 className="text-sm font-bold text-ink">خطة المراجعة النشطة</h3>
       {activePlan && (
         <StatusBadge tone={revisionStats.remaining === 0 ? 'emerald' : 'amber'}>
           {revisionStats.remaining === 0
@@ -25,8 +25,8 @@ export const StudentQuickRevisionCard = ({
 
     {loading ? (
       <div className="space-y-2.5 animate-pulse">
-        <div className="h-14 rounded-xl bg-[#F3F6F5]" />
-        <div className="h-14 rounded-xl bg-[#F3F6F5]" />
+        <div className="h-14 rounded-xl bg-surface-subtle" />
+        <div className="h-14 rounded-xl bg-surface-subtle" />
       </div>
     ) : !activePlan || revisionStats.sortedItems.length === 0 ? (
       <EmptyState
@@ -35,7 +35,7 @@ export const StudentQuickRevisionCard = ({
         description="ستظهر مقاطع المراجعة هنا فور تفعيلها من معلم الحلقة."
       />
     ) : (
-      <div className="divide-y divide-[#EBF0EE]">
+      <div className="divide-y divide-hairline-subtle">
         {revisionStats.sortedItems.slice(0, 3).map((item) => {
           const priority = getRpiPriorityMeta(item.priorityIndex);
           const isToggling = togglingItemId === item._id;
@@ -49,7 +49,7 @@ export const StudentQuickRevisionCard = ({
               <div className="min-w-0">
                 <p
                   className={`font-quran text-base font-bold ${
-                    item.isCompleted ? 'line-through text-[#64748B]' : 'text-[#0F172A]'
+                    item.isCompleted ? 'line-through text-ink-muted' : 'text-ink'
                   }`}
                 >
                   {getSurahArabicName(item.surah)} (الآيات{' '}
@@ -70,10 +70,10 @@ export const StudentQuickRevisionCard = ({
                   type="button"
                   onClick={() => onToggleItem(item._id)}
                   disabled={isToggling}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors shrink-0 ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-colors duration-150 shrink-0 ${
                     item.isCompleted
-                      ? 'bg-[#EAF7F2] text-[#0D7A5F] border-[#CBEAD9]'
-                      : 'bg-white text-[#0D7A5F] border-[#E3EAE6] hover:bg-[#EAF7F2]'
+                      ? 'bg-brand-soft text-brand border-brand-border'
+                      : 'bg-surface text-brand border-hairline hover:bg-brand-soft hover:border-brand-border'
                   }`}
                 >
                   {isToggling ? (
@@ -94,10 +94,10 @@ export const StudentQuickRevisionCard = ({
       </div>
     )}
 
-    <div className="mt-4 pt-3 border-t border-[#EBF0EE] flex justify-end">
+    <div className="mt-4 pt-3 border-t border-hairline-subtle flex justify-end">
       <Link
         to="/student/revision-plan"
-        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
       >
         <span>فتح خطة المراجعة الكاملة</span>
         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />

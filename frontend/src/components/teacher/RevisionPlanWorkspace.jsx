@@ -173,13 +173,11 @@ export const RevisionPlanWorkspace = ({
 
   if (!student) {
     return (
-      <section className="bg-surface border border-hairline rounded-2xl p-6">
-        <EmptyState
-          icon={ClipboardCheck}
-          title="اختر طالباً لإدارة خطط المراجعة"
-          description="حدد طالباً من القائمة لتوليد مسودة خطة مراجعة مبنية على أدائه أو متابعة خطته النشطة."
-        />
-      </section>
+      <EmptyState
+        icon={ClipboardCheck}
+        title="اختر طالباً لإدارة خطط المراجعة"
+        description="حدد طالباً من القائمة لتوليد مسودة خطة مراجعة مبنية على أدائه أو متابعة خطته النشطة."
+      />
     );
   }
 

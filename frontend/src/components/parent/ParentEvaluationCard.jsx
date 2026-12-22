@@ -7,16 +7,16 @@ export const ParentEvaluationCard = ({
   memorizationAvg = null,
   tajweedAvg = null,
 }) => (
-  <article className="bg-white border border-[#E3EAE6] rounded-2xl p-5 space-y-4">
+  <article className="bg-surface border border-hairline rounded-2xl p-5 space-y-4">
     <div className="flex items-start justify-between gap-2">
       <div>
-        <h3 className="text-sm font-bold text-[#0F172A]">
+        <h3 className="text-sm font-bold text-ink">
           {EVALUATION_TYPE_LABELS[evaluation.type] || 'تقييم'}
-          {showChildName ? ` • ${evaluation.childName}` : ''}
+          {showChildName ? ` — ${evaluation.childName}` : ''}
         </h3>
-        <p className="text-xs text-[#64748B] mt-0.5">
+        <p className="text-xs text-ink-muted mt-0.5">
           {evaluation.groupId?.name || 'الحلقة'}
-          {evaluation.teacherId?.fullName ? ` • ${evaluation.teacherId.fullName}` : ''}
+          {evaluation.teacherId?.fullName ? ` — ${evaluation.teacherId.fullName}` : ''}
         </p>
       </div>
 
@@ -24,40 +24,40 @@ export const ParentEvaluationCard = ({
         <StatusBadge tone={evaluation.type === 'FINAL' ? 'blue' : 'emerald'}>
           {evaluation.type === 'FINAL' ? 'نهائي' : 'دوري'}
         </StatusBadge>
-        <span className="text-[11px] text-[#64748B]">
+        <span className="text-[11px] text-ink-muted">
           {formatArabicDate(evaluation.createdAt)}
         </span>
       </div>
     </div>
 
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3 text-center">
-      <div>
-        <p className="text-[11px] text-[#64748B]">التقييم العام</p>
-        <p className="text-sm font-bold text-[#0D7A5F] mt-0.5">
+    <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-hairline-subtle rounded-xl border border-hairline-subtle bg-canvas text-center">
+      <div className="p-3">
+        <p className="text-[11px] text-ink-muted">التقييم العام</p>
+        <p className="text-sm font-bold text-brand mt-0.5">
           <span dir="ltr" className="inline-block tabular-nums">
             {Number(evaluation.overallScore).toFixed(1)} / 10
           </span>
         </p>
       </div>
-      <div>
-        <p className="text-[11px] text-[#64748B]">متوسط الحفظ</p>
-        <p className="text-sm font-bold text-[#0F172A] mt-0.5">
+      <div className="p-3">
+        <p className="text-[11px] text-ink-muted">متوسط الحفظ</p>
+        <p className="text-sm font-bold text-ink mt-0.5">
           <span dir="ltr" className="inline-block tabular-nums">
             {memorizationAvg ?? '—'}
           </span>
         </p>
       </div>
-      <div>
-        <p className="text-[11px] text-[#64748B]">متوسط التجويد</p>
-        <p className="text-sm font-bold text-[#0F172A] mt-0.5">
+      <div className="p-3">
+        <p className="text-[11px] text-ink-muted">متوسط التجويد</p>
+        <p className="text-sm font-bold text-ink mt-0.5">
           <span dir="ltr" className="inline-block tabular-nums">
             {tajweedAvg ?? '—'}
           </span>
         </p>
       </div>
-      <div>
-        <p className="text-[11px] text-[#64748B]">الحضور</p>
-        <p className="text-sm font-bold text-[#0F172A] mt-0.5">
+      <div className="p-3">
+        <p className="text-[11px] text-ink-muted">الحضور</p>
+        <p className="text-sm font-bold text-ink mt-0.5">
           <span dir="ltr" className="inline-block tabular-nums">
             {evaluation.attendancePercentage != null
               ? `${evaluation.attendancePercentage}%`
@@ -68,7 +68,7 @@ export const ParentEvaluationCard = ({
     </div>
 
     {evaluation.comments && (
-      <p className="text-xs text-[#475569] leading-relaxed">{evaluation.comments}</p>
+      <p className="text-xs text-ink-muted leading-relaxed">{evaluation.comments}</p>
     )}
   </article>
 );

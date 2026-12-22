@@ -12,11 +12,11 @@ export const ParentChildSummaryCard = ({ child, detailedPlan, onFocusChild }) =>
       : 0;
 
   return (
-    <article className="rounded-2xl border border-[#E3EAE6] bg-white p-5 space-y-4">
+    <article className="rounded-xl border border-hairline-subtle bg-canvas/50 p-5 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2.5">
         <div>
-          <h3 className="text-base font-bold text-[#0F172A]">{child.fullName}</h3>
-          <p className="text-xs text-[#64748B] mt-0.5">
+          <h3 className="text-base font-bold text-ink">{child.fullName}</h3>
+          <p className="text-xs text-ink-muted mt-0.5">
             {child.primaryGroup
               ? `الحلقة الأساسية: ${child.primaryGroup}`
               : 'بانتظار الإدراج في حلقة أساسية'}
@@ -28,28 +28,28 @@ export const ParentChildSummaryCard = ({ child, detailedPlan, onFocusChild }) =>
         </StatusBadge>
       </div>
 
-      <div className="grid grid-cols-3 gap-2.5 text-center">
-        <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
-          <p className="text-[11px] text-[#64748B]">نسبة الحضور</p>
-          <p className="text-sm font-bold text-[#0D7A5F] mt-1">
+      <div className="grid grid-cols-3 divide-x divide-x-reverse divide-hairline-subtle rounded-xl border border-hairline bg-surface text-center">
+        <div className="p-3">
+          <p className="text-[11px] text-ink-muted">نسبة الحضور</p>
+          <p className="text-sm font-bold text-brand mt-1">
             <span dir="ltr" className="inline-block tabular-nums">
               {child.attendanceRate != null ? `${child.attendanceRate}%` : '—'}
             </span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
-          <p className="text-[11px] text-[#64748B]">متوسط الدرجات</p>
-          <p className="text-sm font-bold text-[#0F172A] mt-1">
+        <div className="p-3">
+          <p className="text-[11px] text-ink-muted">متوسط الدرجات</p>
+          <p className="text-sm font-bold text-ink mt-1">
             <span dir="ltr" className="inline-block tabular-nums">
               {child.averageQuranScore != null ? `${child.averageQuranScore} / 10` : '—'}
             </span>
           </p>
         </div>
 
-        <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3">
-          <p className="text-[11px] text-[#64748B]">خطة المراجعة</p>
-          <p className="text-sm font-bold text-[#1D4ED8] mt-1">
+        <div className="p-3">
+          <p className="text-[11px] text-ink-muted">خطة المراجعة</p>
+          <p className="text-sm font-bold text-ink mt-1">
             <span dir="ltr" className="inline-block tabular-nums">
               {plan ? `${plan.completedItems} / ${plan.totalItems}` : '—'}
             </span>
@@ -59,20 +59,24 @@ export const ParentChildSummaryCard = ({ child, detailedPlan, onFocusChild }) =>
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between text-xs">
-          <span className="text-[#64748B]">تقدم خطة المراجعة النشطة</span>
-          <span className="font-bold text-[#0D7A5F]">
-            <span dir="ltr" className="inline-block tabular-nums">
-              {plan ? `${planPercent}%` : 'لا توجد خطة نشطة'}
-            </span>
+          <span className="text-ink-muted">تقدم خطة المراجعة النشطة</span>
+          <span className="font-bold text-brand">
+            {plan ? (
+              <span dir="ltr" className="inline-block tabular-nums">
+                {planPercent}%
+              </span>
+            ) : (
+              'لا توجد خطة نشطة'
+            )}
           </span>
         </div>
         <ProgressBar value={plan ? planPercent : 0} max={100} size="md" />
       </div>
 
       {detailedPlan?.items?.length > 0 && (
-        <div className="pt-2 border-t border-[#EBF0EE] space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#475569]">
-            <ClipboardCheck className="w-3.5 h-3.5 text-[#0D7A5F]" strokeWidth={1.65} />
+        <div className="pt-3 border-t border-hairline-subtle space-y-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-ink-muted">
+            <ClipboardCheck className="w-3.5 h-3.5 text-brand" strokeWidth={1.65} />
             <span>مقاطع الخطة النشطة الحالية</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -87,9 +91,9 @@ export const ParentChildSummaryCard = ({ child, detailedPlan, onFocusChild }) =>
                 return (
                   <div
                     key={item._id}
-                    className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] px-3 py-2 flex items-center justify-between gap-2"
+                    className="rounded-xl border border-hairline-subtle bg-surface px-3 py-2 flex items-center justify-between gap-2"
                   >
-                    <span className="font-quran text-sm font-bold text-[#0F172A] truncate">
+                    <span className="font-quran text-sm font-bold text-ink truncate">
                       {getSurahArabicName(item.surah)} (
                       <span
                         dir="ltr"
@@ -109,18 +113,18 @@ export const ParentChildSummaryCard = ({ child, detailedPlan, onFocusChild }) =>
         </div>
       )}
 
-      <div className="pt-2 border-t border-[#EBF0EE] flex flex-wrap items-center justify-end gap-2">
+      <div className="pt-3 border-t border-hairline-subtle flex flex-wrap items-center justify-end gap-2">
         <Link
           to="/parent/attendance-assignments"
           onClick={() => onFocusChild?.(String(child.studentId))}
-          className="px-3 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#475569] transition-colors"
+          className="px-3 py-1.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink-muted hover:text-ink transition-colors duration-150"
         >
           الحضور والواجبات
         </Link>
         <Link
           to="/parent/evaluations"
           onClick={() => onFocusChild?.(String(child.studentId))}
-          className="px-3 py-1.5 rounded-xl bg-[#EAF7F2] hover:bg-[#DDF2E9] text-xs font-semibold text-[#0D7A5F] transition-colors"
+          className="px-3 py-1.5 rounded-xl border border-brand-border bg-brand-soft hover:bg-brand text-xs font-semibold text-brand hover:text-ivory transition-colors duration-150"
         >
           التقييمات والسجل القرآني
         </Link>

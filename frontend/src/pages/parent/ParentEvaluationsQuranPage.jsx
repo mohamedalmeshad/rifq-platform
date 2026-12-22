@@ -219,25 +219,23 @@ export const ParentEvaluationsQuranPage = () => {
       </div>
 
       <section className="space-y-3.5">
-        <h2 className="text-base font-bold text-[#0F172A]">بطاقات التقييم</h2>
+        <h2 className="text-base font-bold text-ink">بطاقات التقييم</h2>
 
         {loading || loadingChildren ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+            <div className="bg-surface border border-hairline rounded-2xl p-5">
               <CardListSkeleton rows={2} />
             </div>
-            <div className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+            <div className="bg-surface border border-hairline rounded-2xl p-5">
               <CardListSkeleton rows={2} />
             </div>
           </div>
         ) : filteredEvaluations.length === 0 ? (
-          <div className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
-            <EmptyState
-              icon={Award}
-              title="لا توجد بطاقات تقييم صادرة حالياً"
-              description="ستظهر التقييمات الدورية والنهائية فور إصدارها من معلم الحلقة."
-            />
-          </div>
+          <EmptyState
+            icon={Award}
+            title="لا توجد بطاقات تقييم صادرة حالياً"
+            description="ستظهر التقييمات الدورية والنهائية فور إصدارها من معلم الحلقة."
+          />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {filteredEvaluations.map((ev) => {
@@ -266,11 +264,11 @@ export const ParentEvaluationsQuranPage = () => {
       </section>
 
       {activePlans.length > 0 && (
-        <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+        <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="w-4 h-4 text-[#0D7A5F]" strokeWidth={1.65} />
-              <h2 className="text-base font-bold text-[#0F172A]">خطة المراجعة النشطة</h2>
+              <ClipboardCheck className="w-4 h-4 text-brand" strokeWidth={1.65} />
+              <h2 className="text-base font-bold text-ink">خطة المراجعة النشطة</h2>
             </div>
             <StatusBadge tone="emerald">نشطة</StatusBadge>
           </div>
@@ -285,7 +283,7 @@ export const ParentEvaluationsQuranPage = () => {
               return (
                 <div key={plan._id} className="space-y-2.5">
                   {showChildColumn && (
-                    <p className="text-xs font-bold text-[#0F172A]">{plan.childName}</p>
+                    <p className="text-xs font-bold text-ink">{plan.childName}</p>
                   )}
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -294,22 +292,22 @@ export const ParentEvaluationsQuranPage = () => {
                       return (
                         <div
                           key={item._id}
-                          className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 space-y-1.5"
+                          className="rounded-xl border border-hairline-subtle bg-canvas p-3.5 space-y-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
-                            <span className="font-quran text-base font-bold text-[#0F172A]">
+                            <span className="font-quran text-base font-bold text-ink">
                               {getSurahArabicName(item.surah)}
                             </span>
                             <StatusBadge tone={item.isCompleted ? 'emerald' : prio.tone}>
                               {item.isCompleted ? 'تمت المراجعة' : prio.label}
                             </StatusBadge>
                           </div>
-                          <p className="text-xs text-[#64748B]">
+                          <p className="text-xs text-ink-muted">
                             الآيات{' '}
                             <span dir="ltr" className="inline-block tabular-nums">
                               {item.startAyah}–{item.endAyah}
                             </span>{' '}
-                            •{' '}
+                            —{' '}
                             <span dir="ltr" className="inline-block tabular-nums">
                               {countAyahsInRange(item.startAyah, item.endAyah)}
                             </span>{' '}

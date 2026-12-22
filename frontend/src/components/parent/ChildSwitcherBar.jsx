@@ -17,10 +17,10 @@ export const ChildSwitcherBar = ({
         role="tab"
         aria-selected={selectedChildId === 'ALL'}
         onClick={() => onSelectChild?.('ALL')}
-        className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors ${
+        className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors duration-150 ${
           selectedChildId === 'ALL'
-            ? 'bg-[#0D7A5F] text-white border-[#0D7A5F]'
-            : 'bg-white text-[#475569] border-[#E3EAE6] hover:bg-[#F8FAF9]'
+            ? 'bg-brand text-ivory border-brand'
+            : 'bg-surface text-ink-muted border-hairline hover:bg-canvas hover:text-ink'
         }`}
       >
         كل الأبناء
@@ -35,10 +35,10 @@ export const ChildSwitcherBar = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onSelectChild?.(String(child.studentId))}
-            className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors ${
+            className={`px-4 py-2 rounded-2xl text-xs font-bold border transition-colors duration-150 ${
               isActive
-                ? 'bg-[#0D7A5F] text-white border-[#0D7A5F]'
-                : 'bg-white text-[#475569] border-[#E3EAE6] hover:bg-[#F8FAF9]'
+                ? 'bg-brand text-ivory border-brand'
+                : 'bg-surface text-ink-muted border-hairline hover:bg-canvas hover:text-ink'
             }`}
           >
             {child.fullName}

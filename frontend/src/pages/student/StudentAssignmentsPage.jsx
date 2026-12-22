@@ -193,17 +193,15 @@ export const StudentAssignmentsPage = () => {
 
       <section className="space-y-4">
         {loading ? (
-          <div className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
+          <div className="bg-surface border border-hairline rounded-2xl p-6">
             <CardListSkeleton rows={4} />
           </div>
         ) : filteredAssignments.length === 0 ? (
-          <div className="bg-white border border-[#E3EAE6] rounded-2xl p-6">
-            <EmptyState
-              icon={BookOpen}
-              title="لا توجد واجبات ضمن هذا التصنيف"
-              description="جرّب اختيار تصنيف آخر لعرض بقية الواجبات المقررة."
-            />
-          </div>
+          <EmptyState
+            icon={BookOpen}
+            title="لا توجد واجبات ضمن هذا التصنيف"
+            description="جرّب اختيار تصنيف آخر لعرض بقية الواجبات المقررة."
+          />
         ) : (
           filteredAssignments.map((assign) => (
             <StudentAssignmentCard

@@ -222,7 +222,7 @@ export const StudentRevisionPlanPage = () => {
               activePlan
                 ? planSummary.remaining === 0
                   ? 'اكتملت المقاطع'
-                  : `${planSummary.remaining} مقاطع • ${planSummary.remainingAyahs} آية`
+                  : `${planSummary.remaining} مقاطع (${planSummary.remainingAyahs} آية)`
                 : '—'
             }
             subtitle={
@@ -238,7 +238,7 @@ export const StudentRevisionPlanPage = () => {
             value={`${weaknessAnalytics?.totalSurahsTracked ?? 0} سور`}
             subtitle={
               activePlan?.approvedBy?.fullName
-                ? `اعتماد: ${activePlan.approvedBy.fullName} • ${formatArabicDate(
+                ? `اعتماد ${activePlan.approvedBy.fullName} — ${formatArabicDate(
                     activePlan.approvedAt || activePlan.createdAt
                   )}`
                 : 'مبنية على سجلات التسميع المعتمدة'
@@ -251,11 +251,11 @@ export const StudentRevisionPlanPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-8 space-y-6">
-          <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+          <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-5">
               <div>
-                <h2 className="text-base font-bold text-[#0F172A]">مقاطع المراجعة</h2>
-                <p className="text-xs text-[#64748B] mt-0.5">
+                <h2 className="text-base font-bold text-ink">مقاطع المراجعة</h2>
+                <p className="text-xs text-ink-muted mt-0.5">
                   مرتبة حسب أولوية المراجعة وحاجة السورة للتثبيت
                 </p>
               </div>

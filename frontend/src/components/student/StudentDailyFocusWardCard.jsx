@@ -16,13 +16,13 @@ export const StudentDailyFocusWardCard = ({
   togglingItemId,
   onToggleItem,
 }) => (
-  <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
-    <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EBF0EE]">
+  <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
+    <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-hairline-subtle">
       <div>
-        <p className="text-xs font-semibold text-[#0D7A5F]">ورد التركيز المقترح اليوم</p>
-        <h3 className="font-quran text-2xl font-bold text-[#0F172A] mt-1">
+        <p className="text-xs font-semibold text-brand">ورد التركيز المقترح اليوم</p>
+        <h3 className="font-quran text-2xl font-bold text-ink mt-1">
           {nextFocusItem
-            ? `${getSurahArabicName(nextFocusItem.surah)} — الآيات (${nextFocusItem.startAyah} إلى ${nextFocusItem.endAyah})`
+            ? `${getSurahArabicName(nextFocusItem.surah)} — الآيات (${nextFocusItem.startAyah}–${nextFocusItem.endAyah})`
             : 'استعراض مستوى الإتقان والمراجعة'}
         </h3>
       </div>
@@ -44,25 +44,25 @@ export const StudentDailyFocusWardCard = ({
 
     {loading ? (
       <div className="py-8 space-y-3 animate-pulse">
-        <div className="h-16 rounded-xl bg-[#F3F6F5]" />
-        <div className="h-12 rounded-xl bg-[#F3F6F5]" />
+        <div className="h-16 rounded-xl bg-surface-subtle" />
+        <div className="h-12 rounded-xl bg-surface-subtle" />
       </div>
     ) : nextFocusItem ? (
       <div className="pt-4 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5">
-            <p className="text-[11px] text-[#64748B]">نطاق المراجعة</p>
-            <p className="text-sm font-bold text-[#0F172A] mt-1">
+        <div className="rounded-xl border border-hairline-subtle bg-canvas grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-hairline-subtle">
+          <div className="p-3.5">
+            <p className="text-[11px] text-ink-muted">نطاق المراجعة</p>
+            <p className="text-sm font-bold text-ink mt-1">
               الآيات{' '}
               <span dir="ltr" className="inline-block tabular-nums">
-                {nextFocusItem.startAyah} – {nextFocusItem.endAyah}
+                {nextFocusItem.startAyah}–{nextFocusItem.endAyah}
               </span>
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5">
-            <p className="text-[11px] text-[#64748B]">عدد الآيات</p>
-            <p className="text-sm font-bold text-[#0F172A] mt-1">
+          <div className="p-3.5">
+            <p className="text-[11px] text-ink-muted">عدد الآيات</p>
+            <p className="text-sm font-bold text-ink mt-1">
               <span dir="ltr" className="inline-block tabular-nums">
                 {countAyahsInRange(nextFocusItem.startAyah, nextFocusItem.endAyah)}
               </span>{' '}
@@ -70,22 +70,20 @@ export const StudentDailyFocusWardCard = ({
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5">
-            <p className="text-[11px] text-[#64748B]">حالة المقطع</p>
-            <p className="text-sm font-bold text-[#0D7A5F] mt-1">
+          <div className="p-3.5">
+            <p className="text-[11px] text-ink-muted">حالة المقطع</p>
+            <p className="text-sm font-bold text-brand mt-1">
               {nextFocusItem.isCompleted ? 'مكتمل' : 'جاهز للمراجعة'}
             </p>
           </div>
         </div>
 
         {focusSurahNote && (
-          <div className="rounded-xl border border-[#F5DEC0] bg-[#FFF8EB] p-4">
-            <p className="text-xs font-bold text-[#B45309]">
+          <div className="rounded-xl border border-status-warning-border bg-status-warning-bg p-4">
+            <p className="text-xs font-bold text-status-warning">
               آخر ملاحظة مسجلة من المعلم على هذه السورة
             </p>
-            <p className="text-xs text-[#78350F] mt-1 leading-relaxed">
-              {focusSurahNote.notes}
-            </p>
+            <p className="text-xs text-ink mt-1 leading-relaxed">{focusSurahNote.notes}</p>
           </div>
         )}
 
@@ -95,7 +93,7 @@ export const StudentDailyFocusWardCard = ({
               type="button"
               onClick={() => onToggleItem(nextFocusItem._id)}
               disabled={togglingItemId === nextFocusItem._id}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors disabled:opacity-60"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150 disabled:opacity-60"
             >
               {togglingItemId === nextFocusItem._id ? (
                 <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.65} />
@@ -112,9 +110,9 @@ export const StudentDailyFocusWardCard = ({
 
           <Link
             to="/student/ai-studio"
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0F172A] transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink transition-colors duration-150"
           >
-            <Mic className="w-4 h-4 text-[#0D7A5F]" strokeWidth={1.65} />
+            <Mic className="w-4 h-4 text-brand" strokeWidth={1.65} />
             <span>استوديو التسميع الذكي</span>
           </Link>
         </div>

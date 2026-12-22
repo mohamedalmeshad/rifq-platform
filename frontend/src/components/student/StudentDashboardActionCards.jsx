@@ -10,16 +10,25 @@ export const StudentUpcomingClassesCard = ({
   onlineClasses = [],
   onLaunchClass,
 }) => (
-  <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+  <section className="bg-surface border border-hairline rounded-2xl p-5">
     <div className="flex items-center justify-between gap-2 mb-3.5">
-      <h3 className="text-sm font-bold text-[#0F172A]">الحصص المباشرة القادمة</h3>
-      <span className="text-xs text-[#64748B]">
-        {onlineClasses.length > 0 ? `${onlineClasses.length} مجدولة` : 'لا توجد حصص قريبة'}
+      <h3 className="text-sm font-bold text-ink">الحصص المباشرة القادمة</h3>
+      <span className="text-xs text-ink-muted">
+        {onlineClasses.length > 0 ? (
+          <>
+            <span dir="ltr" className="inline-block tabular-nums">
+              {onlineClasses.length}
+            </span>{' '}
+            مجدولة
+          </>
+        ) : (
+          'لا توجد حصص قريبة'
+        )}
       </span>
     </div>
 
     {loading ? (
-      <div className="h-20 rounded-xl bg-[#F3F6F5] animate-pulse" />
+      <div className="h-20 rounded-xl bg-surface-subtle animate-pulse" />
     ) : onlineClasses.length === 0 ? (
       <EmptyState
         icon={Video}
@@ -27,19 +36,19 @@ export const StudentUpcomingClassesCard = ({
         description="يمكنك متابعة جدول حلقاتك وسجل الجلسات من صفحة الحصص المباشرة."
       />
     ) : (
-      <div className="space-y-3">
+      <div className="divide-y divide-hairline-subtle">
         {onlineClasses.slice(0, 2).map((cls) => (
           <div
             key={cls._id}
-            className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 flex items-center justify-between gap-3"
+            className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
           >
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0F172A] truncate">{cls.title}</p>
-              <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
-                {cls.groupId?.name || 'حلقة قرآنية'} •{' '}
+              <p className="text-xs font-bold text-ink truncate">{cls.title}</p>
+              <p className="text-[11px] text-ink-muted mt-0.5 truncate">
+                {cls.groupId?.name || 'حلقة قرآنية'} —{' '}
                 {getDeliveryModeLabel({ meetingUrl: cls.meetingUrl })}
               </p>
-              <p className="text-[11px] font-medium text-[#0D7A5F] mt-1">
+              <p className="text-[11px] font-medium text-brand mt-1">
                 {formatArabicDateTime(cls.scheduledAt)}
               </p>
             </div>
@@ -47,7 +56,7 @@ export const StudentUpcomingClassesCard = ({
             <button
               type="button"
               onClick={() => onLaunchClass(cls)}
-              className="px-3.5 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold shrink-0 transition-colors"
+              className="px-3.5 py-2 rounded-xl border border-brand-border bg-brand-soft hover:bg-brand text-brand hover:text-ivory text-xs font-semibold shrink-0 transition-colors duration-150"
             >
               انضمام
             </button>
@@ -56,10 +65,10 @@ export const StudentUpcomingClassesCard = ({
       </div>
     )}
 
-    <div className="mt-3.5 pt-3 border-t border-[#EBF0EE] flex justify-end">
+    <div className="mt-3.5 pt-3 border-t border-hairline-subtle flex justify-end">
       <Link
         to="/student/classes-evaluations"
-        className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+        className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
       >
         <span>تفاصيل الحلقات والحصص</span>
         <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />
@@ -74,9 +83,9 @@ export const StudentRequiredAssignmentsCard = ({
   pendingAssignments = [],
   sessionSubmissions = {},
 }) => (
-  <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+  <section className="bg-surface border border-hairline rounded-2xl p-5">
     <div className="flex items-center justify-between gap-2 mb-3.5">
-      <h3 className="text-sm font-bold text-[#0F172A]">الواجبات المطلوبة</h3>
+      <h3 className="text-sm font-bold text-ink">الواجبات المطلوبة</h3>
       <StatusBadge tone={pendingAssignments.length > 0 ? 'amber' : 'slate'}>
         {pendingAssignments.length > 0
           ? `${pendingAssignments.length} متاحة للتسليم`
@@ -85,7 +94,7 @@ export const StudentRequiredAssignmentsCard = ({
     </div>
 
     {loading ? (
-      <div className="h-24 rounded-xl bg-[#F3F6F5] animate-pulse" />
+      <div className="h-24 rounded-xl bg-surface-subtle animate-pulse" />
     ) : assignments.length === 0 ? (
       <EmptyState
         icon={BookOpen}
@@ -93,7 +102,7 @@ export const StudentRequiredAssignmentsCard = ({
         description="ستظهر الواجبات الموجهة لحلقتك أو حسابك هنا."
       />
     ) : (
-      <div className="space-y-3">
+      <div className="divide-y divide-hairline-subtle">
         {(pendingAssignments.length > 0 ? pendingAssignments : assignments)
           .slice(0, 2)
           .map((assign) => {
@@ -104,12 +113,10 @@ export const StudentRequiredAssignmentsCard = ({
             return (
               <div
                 key={assign._id}
-                className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 space-y-2.5"
+                className="py-3.5 first:pt-0 last:pb-0 space-y-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-bold text-[#0F172A] leading-snug">
-                    {assign.title}
-                  </p>
+                  <p className="text-xs font-bold text-ink leading-snug">{assign.title}</p>
                   <StatusBadge tone={isSubmitted ? 'emerald' : 'slate'}>
                     {isSubmitted
                       ? 'تم التسليم'
@@ -118,15 +125,13 @@ export const StudentRequiredAssignmentsCard = ({
                 </div>
 
                 {isReciting && (
-                  <div>
-                    <span className="inline-block px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#FFF8EB] text-[#B45309] border border-[#F5DEC0]">
-                      تسليم صوتي مباشر داخل المنصة
-                    </span>
-                  </div>
+                  <p className="text-[11px] font-medium text-status-warning">
+                    تسليم صوتي مباشر داخل المنصة
+                  </p>
                 )}
 
-                <div className="flex items-center justify-between gap-2 pt-1">
-                  <span className="text-[11px] font-medium text-[#B45309]">
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <span className="text-[11px] font-medium text-ink-muted">
                     الموعد النهائي: {formatArabicDateTime(assign.dueDate)}
                   </span>
 
@@ -136,7 +141,7 @@ export const StudentRequiredAssignmentsCard = ({
                         ? '/student/assignments'
                         : `/student/assignments?submit=${assign._id}`
                     }
-                    className="px-3 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#EAF7F2] hover:text-[#0D7A5F] hover:border-[#CBEAD9] text-xs font-semibold text-[#0F172A] transition-colors"
+                    className="px-3 py-1.5 rounded-xl border border-hairline bg-surface hover:bg-brand-soft hover:text-brand hover:border-brand-border text-xs font-semibold text-ink transition-colors duration-150"
                   >
                     {isSubmitted ? 'عرض التسليم' : 'بدء التسليم'}
                   </Link>

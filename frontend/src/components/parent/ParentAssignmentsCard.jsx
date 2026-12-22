@@ -22,9 +22,9 @@ export const ParentAssignmentsCard = ({ loading, assignments = [], stats }) => {
   }, [assignments, filter]);
 
   return (
-    <section className="lg:col-span-5 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+    <section className="lg:col-span-5 bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
-        <h2 className="text-base font-bold text-[#0F172A]">الواجبات</h2>
+        <h2 className="text-base font-bold text-ink">الواجبات</h2>
 
         <FilterPills
           size="sm"
@@ -48,16 +48,16 @@ export const ParentAssignmentsCard = ({ loading, assignments = [], stats }) => {
           description="ستظهر الواجبات المقررة لحلقات الأبناء هنا."
         />
       ) : (
-        <div className="space-y-3">
+        <div className="divide-y divide-hairline-subtle">
           {filteredAssignments.map((assign) => {
             const isUpcoming = new Date(assign.dueDate).getTime() >= Date.now();
             return (
               <article
                 key={assign._id}
-                className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 space-y-2"
+                className="py-3.5 first:pt-0 last:pb-0 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h3 className="text-xs sm:text-sm font-bold text-[#0F172A] leading-snug">
+                  <h3 className="text-xs sm:text-sm font-bold text-ink leading-snug">
                     {assign.title}
                   </h3>
                   <StatusBadge tone={isUpcoming ? 'amber' : 'slate'}>
@@ -65,24 +65,24 @@ export const ParentAssignmentsCard = ({ loading, assignments = [], stats }) => {
                   </StatusBadge>
                 </div>
 
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-ink-muted">
                   {ASSIGNMENT_TYPE_LABELS[assign.assignmentType] || 'واجب'}
-                  {assign.groupId?.name ? ` • ${assign.groupId.name}` : ''}
-                  {assign.studentId?.fullName ? ` • ${assign.studentId.fullName}` : ''}
+                  {assign.groupId?.name ? ` — ${assign.groupId.name}` : ''}
+                  {assign.studentId?.fullName ? ` — ${assign.studentId.fullName}` : ''}
                   {assign.targetSurah
-                    ? ` • ${getSurahArabicName(assign.targetSurah)}`
+                    ? ` — ${getSurahArabicName(assign.targetSurah)}`
                     : ''}
                 </p>
 
-                <p className="text-[11px] font-medium text-[#475569]">
-                  الاستحقاق: {formatArabicDateTime(assign.dueDate)} • الدرجة القصوى:{' '}
-                  <span dir="ltr" className="inline-block tabular-nums font-bold">
+                <p className="text-[11px] font-medium text-ink-muted">
+                  الاستحقاق: {formatArabicDateTime(assign.dueDate)} — الدرجة القصوى:{' '}
+                  <span dir="ltr" className="inline-block tabular-nums font-bold text-ink">
                     {assign.maxScore ?? 10}
                   </span>
                 </p>
 
                 {assign.instructions && (
-                  <p className="text-xs text-[#475569] pt-1 border-t border-[#E3EAE6] leading-relaxed">
+                  <p className="text-xs text-ink-muted pt-1.5 border-t border-hairline-subtle leading-relaxed">
                     {assign.instructions}
                   </p>
                 )}

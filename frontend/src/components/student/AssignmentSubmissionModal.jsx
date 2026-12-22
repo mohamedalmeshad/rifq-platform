@@ -147,7 +147,7 @@ export const AssignmentSubmissionModal = ({
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="px-4 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F3F6F5] text-xs font-semibold text-[#475569] disabled:opacity-50"
+            className="px-4 py-2 rounded-xl border border-hairline bg-surface hover:bg-surface-subtle text-xs font-semibold text-ink-muted hover:text-ink transition-colors duration-150 disabled:opacity-50"
           >
             إلغاء
           </button>
@@ -160,7 +160,7 @@ export const AssignmentSubmissionModal = ({
               recorder.recorderPhase === 'RECORDING' ||
               recorder.recorderPhase === 'PAUSED'
             }
-            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSubmitting ? (
               <Loader2 className="w-4 h-4 animate-spin" strokeWidth={1.65} />
@@ -175,7 +175,7 @@ export const AssignmentSubmissionModal = ({
       {assignment && (
         <div className="space-y-5">
           {isVoiceTask && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="rounded-xl border border-hairline bg-surface grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-hairline-subtle overflow-hidden">
               {[
                 { num: 1, title: 'الاستعداد', desc: 'تفاصيل الواجب وتجهيز الصوت' },
                 { num: 2, title: 'التسجيل', desc: 'تلاوة الآيات المطلوبة بهدوء' },
@@ -185,25 +185,23 @@ export const AssignmentSubmissionModal = ({
                 return (
                   <div
                     key={step.num}
-                    className={`rounded-xl border p-3 flex items-center gap-2.5 ${
-                      currentStepNumber === step.num
-                        ? 'bg-[#EAF7F2] border-[#0D7A5F]/40'
-                        : 'bg-[#F8FAF9] border-[#EBF0EE]'
+                    className={`p-3 flex items-center gap-2.5 ${
+                      currentStepNumber === step.num ? 'bg-brand-soft/60' : 'bg-surface'
                     }`}
                   >
                     <span
                       dir="ltr"
                       className={`w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center shrink-0 tabular-nums ${
                         isDoneOrActive
-                          ? 'bg-[#0D7A5F] text-white'
-                          : 'bg-[#E3EAE6] text-[#64748B]'
+                          ? 'bg-brand text-ivory'
+                          : 'bg-surface-subtle text-ink-muted'
                       }`}
                     >
                       {step.num}
                     </span>
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-[#0F172A]">{step.title}</p>
-                      <p className="text-[11px] text-[#64748B] truncate">{step.desc}</p>
+                      <p className="text-xs font-bold text-ink">{step.title}</p>
+                      <p className="text-[11px] text-ink-muted truncate">{step.desc}</p>
                     </div>
                   </div>
                 );
@@ -211,38 +209,40 @@ export const AssignmentSubmissionModal = ({
             </div>
           )}
 
-          <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-4 space-y-2.5">
+          <div className="rounded-xl border border-hairline-subtle bg-canvas p-4 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] text-[#64748B]">الواجب المطلوب</p>
-                <h4 className="text-sm font-bold text-[#0F172A] mt-0.5">
-                  {assignment.title}
-                </h4>
+                <p className="text-[11px] text-ink-muted">الواجب المطلوب</p>
+                <h4 className="text-sm font-bold text-ink mt-0.5">{assignment.title}</h4>
               </div>
               <StatusBadge tone="amber">
                 ينتهي: {formatArabicDateTime(assignment.dueDate)}
               </StatusBadge>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-[#EBF0EE] text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-hairline-subtle text-xs">
               <div>
-                <span className="text-[#64748B]">نطاق الواجب: </span>
-                <strong className="text-[#0F172A]">
-                  {assignment.targetSurah
-                    ? getSurahArabicName(assignment.targetSurah)
-                    : assignment.groupId?.name || 'واجب الحلقة'}
+                <span className="text-ink-muted">نطاق الواجب: </span>
+                <strong className="text-ink">
+                  {assignment.targetSurah ? (
+                    <span className="font-quran">
+                      {getSurahArabicName(assignment.targetSurah)}
+                    </span>
+                  ) : (
+                    assignment.groupId?.name || 'واجب الحلقة'
+                  )}
                 </strong>
               </div>
               <div>
-                <span className="text-[#64748B]">نوع التسليم: </span>
-                <strong className="text-[#0F172A]">
+                <span className="text-ink-muted">نوع التسليم: </span>
+                <strong className="text-ink">
                   {isVoiceTask ? 'تسجيل صوتي مباشر داخل المنصة' : 'إجابة نصية مكتوبة'}
                 </strong>
               </div>
             </div>
 
             {assignment.instructions && (
-              <p className="text-xs text-[#475569] pt-1 leading-relaxed">
+              <p className="text-xs text-ink-muted pt-1 leading-relaxed">
                 {assignment.instructions}
               </p>
             )}
@@ -269,7 +269,7 @@ export const AssignmentSubmissionModal = ({
                   <div className="space-y-1.5">
                     <label
                       htmlFor="fallback-recitation-note"
-                      className="block text-xs font-semibold text-[#0F172A]"
+                      className="block text-xs font-semibold text-ink"
                     >
                       بديل نصي عند تعذّر استخدام الميكروفون على هذا الجهاز
                     </label>
@@ -279,13 +279,13 @@ export const AssignmentSubmissionModal = ({
                       value={textContent}
                       onChange={(e) => setTextContent(e.target.value)}
                       placeholder="اكتب ملاحظتك أو رابط التلاوة لإرسالها إلى معلم الحلقة..."
-                      className="w-full rounded-xl border border-[#E3EAE6] bg-white px-3.5 py-2.5 text-xs text-[#0F172A] focus:outline-none focus:border-[#0D7A5F]"
+                      className="w-full rounded-xl border border-hairline bg-surface px-3.5 py-2.5 text-xs text-ink focus:outline-none focus:border-brand"
                     />
                   </div>
                 )}
 
-              <div className="rounded-xl border border-[#F5DEC0] bg-[#FFF8EB] p-3.5 text-xs text-[#78350F] leading-relaxed">
-                <p className="font-bold text-[#B45309] mb-0.5">
+              <div className="rounded-xl border border-status-warning-border bg-status-warning-bg p-3.5 text-xs text-ink leading-relaxed">
+                <p className="font-bold text-status-warning mb-0.5">
                   تسليم صوتي مباشر داخل المنصة
                 </p>
                 <p>
@@ -297,7 +297,7 @@ export const AssignmentSubmissionModal = ({
             <div className="space-y-2">
               <label
                 htmlFor="assignment-written-answer"
-                className="block text-xs font-bold text-[#0F172A]"
+                className="block text-xs font-bold text-ink"
               >
                 إجابة الواجب
               </label>
@@ -307,7 +307,7 @@ export const AssignmentSubmissionModal = ({
                 value={textContent}
                 onChange={(e) => setTextContent(e.target.value)}
                 placeholder="اكتب إجابتك الكاملة هنا..."
-                className="w-full rounded-xl border border-[#E3EAE6] bg-white px-4 py-3 text-xs sm:text-sm text-[#0F172A] leading-relaxed focus:outline-none focus:border-[#0D7A5F]"
+                className="w-full rounded-xl border border-hairline bg-surface px-4 py-3 text-xs sm:text-sm text-ink leading-relaxed focus:outline-none focus:border-brand"
               />
             </div>
           )}

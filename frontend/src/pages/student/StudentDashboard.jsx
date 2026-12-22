@@ -311,8 +311,8 @@ export const StudentDashboard = () => {
         />
       </div>
 
-      <div className="space-y-3">
-        <h2 className="text-base font-bold text-[#0F172A]">التحضير والاستعداد اليومي</h2>
+      <div className="space-y-4">
+        <h2 className="text-base font-bold text-ink">التحضير والاستعداد اليومي</h2>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-5">

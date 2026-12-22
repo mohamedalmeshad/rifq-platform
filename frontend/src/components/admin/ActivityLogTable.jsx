@@ -45,7 +45,6 @@ export const ActivityLogTable = ({
         <tbody className="divide-y divide-hairline-subtle text-xs">
           {logs.map((entry) => {
             const meta = formatAuditAction(entry.action);
-            const performerEmail = entry.performedBy?.email || 'النظام';
             const performerRole = entry.performedBy?.role
               ? ROLE_ARABIC_LABELS[entry.performedBy.role] || entry.performedBy.role
               : 'تلقائي';
@@ -60,9 +59,13 @@ export const ActivityLogTable = ({
                   <StatusBadge tone={meta.tone}>{meta.category}</StatusBadge>
                 </td>
                 <td className="py-3.5 px-4 text-ink-muted">
-                  <span dir="ltr" className="inline-block">
-                    {performerEmail}
-                  </span>
+                  {entry.performedBy?.email ? (
+                    <span dir="ltr" className="inline-block">
+                      {entry.performedBy.email}
+                    </span>
+                  ) : (
+                    'النظام'
+                  )}
                 </td>
                 <td className="py-3.5 px-4 text-ink-muted">{performerRole}</td>
                 <td className="py-3.5 px-4 text-ink-muted whitespace-nowrap">

@@ -208,8 +208,8 @@ export const StudentEvaluationsPanel = ({
               </StatusBadge>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 rounded-xl bg-canvas border border-hairline-subtle p-3.5">
-              <div>
+            <div className="grid grid-cols-2 divide-x divide-x-reverse divide-hairline-subtle rounded-xl bg-canvas border border-hairline-subtle text-center">
+              <div className="p-3.5">
                 <p className="text-[11px] text-ink-muted">التقدير العام</p>
                 <p className="text-lg font-bold text-ink mt-0.5">
                   <span dir="ltr" className="inline-block tabular-nums">
@@ -217,7 +217,7 @@ export const StudentEvaluationsPanel = ({
                   </span>
                 </p>
               </div>
-              <div>
+              <div className="p-3.5">
                 <p className="text-[11px] text-ink-muted">نسبة الحضور</p>
                 <p className="text-lg font-bold text-brand mt-0.5">
                   <span dir="ltr" className="inline-block tabular-nums">

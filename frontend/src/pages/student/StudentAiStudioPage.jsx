@@ -4,7 +4,6 @@ import { ArrowRight, BookOpen, ClipboardCheck, Mic } from 'lucide-react';
 import { isRequestCanceled } from '../../api/axiosClient';
 import { studentApi } from '../../api/studentApi';
 import { useAuth } from '../../context/AuthContext';
-import { StatusBadge } from '../../components/common/StatusBadge';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { getRpiPriorityMeta, getSurahArabicName } from '../../utils/quranSurahs';
@@ -110,7 +109,7 @@ export const StudentAiStudioPage = () => {
   const backAction = (
     <Link
       to="/student"
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0D7A5F] transition-colors"
+      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-brand transition-colors duration-150"
     >
       <ArrowRight className="w-3.5 h-3.5" strokeWidth={1.65} />
       <span>العودة للرئيسية</span>
@@ -140,7 +139,7 @@ export const StudentAiStudioPage = () => {
         actions={backAction}
       />
 
-      <div className="bg-white border border-[#E3EAE6] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="bg-surface border border-hairline rounded-2xl grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-hairline-subtle overflow-hidden">
         {[
           {
             step: '1',
@@ -163,15 +162,13 @@ export const StudentAiStudioPage = () => {
         ].map((item) => (
           <div
             key={item.step}
-            className={`rounded-xl p-3 flex items-center gap-3 ${
-              item.active
-                ? 'bg-[#EAF7F2]/60 border border-[#CBEAD9]'
-                : 'bg-[#F8FAF9] border border-[#EBF0EE]'
+            className={`px-4 py-3.5 flex items-center gap-3 ${
+              item.active ? 'bg-brand-soft/60' : 'bg-surface'
             }`}
           >
             <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
-                item.active ? 'bg-[#0D7A5F] text-white' : 'bg-[#E3EAE6] text-[#64748B]'
+              className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                item.active ? 'bg-brand text-ivory' : 'bg-surface-subtle text-ink-muted'
               }`}
             >
               <span dir="ltr" className="inline-block tabular-nums">
@@ -179,8 +176,8 @@ export const StudentAiStudioPage = () => {
               </span>
             </div>
             <div className="min-w-0">
-              <p className="text-xs font-bold text-[#0F172A]">{item.title}</p>
-              <p className="text-[11px] text-[#64748B] truncate">{item.desc}</p>
+              <p className="text-xs font-bold text-ink">{item.title}</p>
+              <p className="text-[11px] text-ink-muted truncate mt-0.5">{item.desc}</p>
             </div>
           </div>
         ))}
@@ -188,45 +185,43 @@ export const StudentAiStudioPage = () => {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-4 space-y-5">
-          <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 space-y-3">
+          <section className="bg-surface border border-hairline rounded-2xl p-5 space-y-3">
             <div>
-              <h2 className="text-sm font-bold text-[#0F172A]">ورد المراجعة المقترح</h2>
-              <p className="text-xs text-[#64748B] mt-0.5">مرتبط بخطتك النشطة وسجل تلاوتك</p>
+              <h2 className="text-sm font-bold text-ink">ورد المراجعة المقترح</h2>
+              <p className="text-xs text-ink-muted mt-0.5">مرتبط بخطتك النشطة وسجل تلاوتك</p>
             </div>
 
             {suggestedWard ? (
-              <div className="divide-y divide-[#EBF0EE] text-xs">
+              <div className="divide-y divide-hairline-subtle text-xs">
                 <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-[#64748B]">السورة</span>
-                  <span className="font-quran text-base font-bold text-[#0F172A]">
+                  <span className="text-ink-muted">السورة</span>
+                  <span className="font-quran text-base font-bold text-ink">
                     {getSurahArabicName(suggestedWard.surah)}
                   </span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-[#64748B]">نطاق التسميع</span>
-                  <span className="font-bold text-[#0F172A]">
+                  <span className="text-ink-muted">نطاق التسميع</span>
+                  <span className="font-bold text-ink">
                     الآيات{' '}
                     <span dir="ltr" className="inline-block tabular-nums">
-                      {suggestedWard.startAyah} إلى {suggestedWard.endAyah}
+                      {suggestedWard.startAyah}–{suggestedWard.endAyah}
                     </span>
                   </span>
                 </div>
                 <div className="py-2.5 flex items-center justify-between">
-                  <span className="text-[#64748B]">أولوية المراجعة</span>
-                  <span className="font-bold text-[#0D7A5F]">
-                    {suggestedWard.priorityLabel}
-                  </span>
+                  <span className="text-ink-muted">أولوية المراجعة</span>
+                  <span className="font-bold text-brand">{suggestedWard.priorityLabel}</span>
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-[#64748B] leading-relaxed py-2">
+              <p className="text-xs text-ink-muted leading-relaxed py-2">
                 لا يوجد ورد مراجعة مسجّل بعد في خطتك الحالية.
               </p>
             )}
           </section>
 
-          <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 space-y-3.5">
-            <h2 className="text-sm font-bold text-[#0F172A]">قبل أن تبدأ</h2>
+          <section className="bg-surface border border-hairline rounded-2xl p-5 space-y-3.5">
+            <h2 className="text-sm font-bold text-ink">قبل أن تبدأ</h2>
 
             {[
               {
@@ -248,56 +243,48 @@ export const StudentAiStudioPage = () => {
               <div key={tip.num} className="flex items-start gap-3">
                 <span
                   dir="ltr"
-                  className="w-6 h-6 rounded-full bg-[#EAF7F2] text-[#0D7A5F] text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5"
+                  className="w-6 h-6 rounded-full bg-brand-soft text-brand text-xs font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5"
                 >
                   {tip.num}
                 </span>
                 <div>
-                  <p className="text-xs font-bold text-[#0F172A]">{tip.title}</p>
-                  <p className="text-[11px] text-[#64748B] mt-0.5 leading-relaxed">
-                    {tip.desc}
-                  </p>
+                  <p className="text-xs font-bold text-ink">{tip.title}</p>
+                  <p className="text-[11px] text-ink-muted mt-0.5 leading-relaxed">{tip.desc}</p>
                 </div>
               </div>
             ))}
           </section>
 
           {teacherNote && (
-            <section className="rounded-2xl border border-[#F5DEC0] bg-[#FFF8EB] p-5 space-y-1.5">
-              <p className="text-xs font-bold text-[#B45309]">تذكير من معلمك</p>
-              <p className="text-xs text-[#78350F] leading-relaxed">{teacherNote}</p>
-              <p className="text-[11px] text-[#B45309]/80 pt-1">
-                من ملاحظات جلساتك السابقة
-              </p>
+            <section className="rounded-2xl border border-status-warning-border bg-status-warning-bg p-5 space-y-1.5">
+              <p className="text-xs font-bold text-status-warning">تذكير من معلمك</p>
+              <p className="text-xs text-ink leading-relaxed">{teacherNote}</p>
+              <p className="text-[11px] text-ink-muted pt-1">من ملاحظات جلساتك السابقة</p>
             </section>
           )}
         </div>
 
-        <section className="lg:col-span-8 bg-white border border-[#E3EAE6] rounded-2xl p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[380px]">
-          <StatusBadge tone="emerald">قريباً</StatusBadge>
-
-          <div className="w-16 h-16 rounded-2xl bg-[#EAF7F2] border border-[#CBEAD9] text-[#0D7A5F] flex items-center justify-center mt-5 mb-4">
-            <Mic className="w-7 h-7" strokeWidth={1.65} />
+        <section className="lg:col-span-8 bg-surface border border-hairline rounded-2xl p-6 sm:p-10 flex flex-col items-center justify-center text-center min-h-[380px]">
+          <div className="w-14 h-14 rounded-2xl bg-brand-soft border border-brand-border text-brand flex items-center justify-center mb-5">
+            <Mic className="w-6 h-6" strokeWidth={1.65} />
           </div>
 
-          <h2 className="text-lg sm:text-xl font-bold text-[#0F172A]">
+          <h2 className="text-lg sm:text-xl font-bold text-ink">
             مساحة التسميع الذاتي الذكي قيد الإطلاق
           </h2>
 
-          <p className="text-xs sm:text-sm text-[#64748B] max-w-lg mt-2.5 leading-relaxed">
+          <p className="text-xs sm:text-sm text-ink-muted max-w-lg mt-2.5 leading-relaxed">
             ستتيح لك هذه المساحة قريباً تسميع وردك صوتياً والحصول على ملاحظات فورية تساعدك على تثبيت الحفظ والتجويد قبل عرض التلاوة على معلم الحلقة لاعتمادها.
           </p>
 
-          <div className="mt-6 rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] px-5 py-3.5 max-w-md w-full">
-            <p className="text-xs text-[#475569] leading-relaxed">
-              يمكنك الآن تسجيل وتلاوة واجبات التسميع المطلوبة منك مباشرة عبر صفحة الواجبات، أو متابعة مقاطع خطة المراجعة النشطة.
-            </p>
-          </div>
+          <p className="mt-4 text-xs text-ink-muted max-w-md leading-relaxed">
+            يمكنك الآن تسجيل وتلاوة واجبات التسميع المطلوبة منك مباشرة عبر صفحة الواجبات، أو متابعة مقاطع خطة المراجعة النشطة.
+          </p>
 
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <Link
               to="/student/assignments"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150"
             >
               <BookOpen className="w-4 h-4" strokeWidth={1.65} />
               <span>الانتقال إلى واجبات التسميع</span>
@@ -305,9 +292,9 @@ export const StudentAiStudioPage = () => {
 
             <Link
               to="/student/revision-plan"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-[#0F172A] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas text-ink text-xs font-semibold transition-colors duration-150"
             >
-              <ClipboardCheck className="w-4 h-4 text-[#0D7A5F]" strokeWidth={1.65} />
+              <ClipboardCheck className="w-4 h-4 text-brand" strokeWidth={1.65} />
               <span>استعراض خطة المراجعة</span>
             </Link>
           </div>

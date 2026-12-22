@@ -11,12 +11,12 @@ export const ParentSidebarFeedCards = ({
   onLaunchClass,
 }) => (
   <div className="lg:col-span-5 space-y-5">
-    <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+    <section className="bg-surface border border-hairline rounded-2xl p-5">
       <div className="flex items-center justify-between gap-2 mb-3.5">
-        <h2 className="text-base font-bold text-[#0F172A]">أحدث تنبيهات الأسرة</h2>
+        <h2 className="text-base font-bold text-ink">أحدث تنبيهات الأسرة</h2>
         <Link
           to="/parent/notifications"
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
         >
           <span>عرض الكل</span>
           <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />
@@ -37,17 +37,17 @@ export const ParentSidebarFeedCards = ({
             <Link
               key={notif._id}
               to={`/parent/notifications?id=${notif._id}`}
-              className={`block rounded-xl border p-3.5 transition-colors ${
+              className={`block rounded-xl border p-3.5 transition-colors duration-150 ${
                 !notif.isRead
-                  ? 'bg-[#EAF7F2]/35 border-[#CBEAD9] hover:bg-[#EAF7F2]/60'
-                  : 'bg-[#F8FAF9] border-[#EBF0EE] hover:bg-white'
+                  ? 'bg-brand-soft/60 border-brand-border hover:bg-brand-soft'
+                  : 'bg-canvas border-hairline-subtle hover:bg-surface'
               }`}
             >
-              <p className="text-xs font-bold text-[#0F172A] leading-snug">{notif.title}</p>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed line-clamp-2">
+              <p className="text-xs font-bold text-ink leading-snug">{notif.title}</p>
+              <p className="text-xs text-ink-muted mt-1 leading-relaxed line-clamp-2">
                 {notif.message}
               </p>
-              <p className="text-[11px] text-[#64748B] mt-1.5">
+              <p className="text-[11px] text-ink-muted mt-1.5">
                 {formatArabicDateTime(notif.createdAt)}
               </p>
             </Link>
@@ -56,15 +56,15 @@ export const ParentSidebarFeedCards = ({
       )}
     </section>
 
-    <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5">
+    <section className="bg-surface border border-hairline rounded-2xl p-5">
       <div className="flex items-center justify-between gap-2 mb-3.5">
         <div className="flex items-center gap-2">
-          <Video className="w-4 h-4 text-[#0D7A5F]" strokeWidth={1.65} />
-          <h2 className="text-base font-bold text-[#0F172A]">الحصص المباشرة القادمة</h2>
+          <Video className="w-4 h-4 text-brand" strokeWidth={1.65} />
+          <h2 className="text-base font-bold text-ink">الحصص المباشرة القادمة</h2>
         </div>
         <Link
           to="/parent/online-classes"
-          className="text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+          className="text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
         >
           كل المواعيد
         </Link>
@@ -79,23 +79,23 @@ export const ParentSidebarFeedCards = ({
           description="ستظهر هنا مواعيد الحصص المباشرة المجدولة لحلقات الأبناء."
         />
       ) : (
-        <div className="space-y-2.5">
+        <div className="divide-y divide-hairline-subtle">
           {onlineClasses.slice(0, 3).map((cls) => (
             <div
               key={cls._id}
-              className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 flex items-center justify-between gap-3"
+              className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-3"
             >
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#0F172A] truncate">{cls.title}</p>
-                <p className="text-[11px] text-[#64748B] mt-0.5 truncate">
-                  {cls.groupId?.name || 'حلقة'} • {formatArabicDateTime(cls.scheduledAt)}
+                <p className="text-xs font-bold text-ink truncate">{cls.title}</p>
+                <p className="text-[11px] text-ink-muted mt-0.5 truncate">
+                  {cls.groupId?.name || 'حلقة'} — {formatArabicDateTime(cls.scheduledAt)}
                 </p>
               </div>
 
               <button
                 type="button"
                 onClick={() => onLaunchClass(cls)}
-                className="px-3 py-1.5 rounded-xl border border-[#CBEAD9] bg-[#EAF7F2] hover:bg-[#DDF2E9] text-xs font-semibold text-[#0D7A5F] shrink-0 transition-colors"
+                className="px-3 py-1.5 rounded-xl border border-brand-border bg-brand-soft hover:bg-brand text-xs font-semibold text-brand hover:text-ivory shrink-0 transition-colors duration-150"
               >
                 فتح الرابط
               </button>

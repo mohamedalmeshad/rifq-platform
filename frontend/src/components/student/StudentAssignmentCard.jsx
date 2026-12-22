@@ -10,11 +10,11 @@ export const StudentAssignmentCard = ({ assignment, submission, onOpenSubmit }) 
     assignment.assignmentType === 'RECITING' || assignment.isLiveRecordingOnly;
 
   return (
-    <article className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4 hover:border-[#CBD7D2] transition-colors">
+    <article className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4 hover:border-brand-border transition-colors duration-150">
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center flex-wrap gap-2">
-            <h2 className="text-base font-bold text-[#0F172A]">{assignment.title}</h2>
+            <h2 className="text-base font-bold text-ink">{assignment.title}</h2>
             <StatusBadge tone={isVoice ? 'emerald' : 'blue'}>
               {ASSIGNMENT_TYPE_LABELS[assignment.assignmentType] || 'واجب'}
             </StatusBadge>
@@ -30,16 +30,13 @@ export const StudentAssignmentCard = ({ assignment, submission, onOpenSubmit }) 
             )}
           </div>
 
-          <p className="text-xs text-[#64748B]">
+          <p className="text-xs text-ink-muted">
             {assignment.groupId?.name ? `الحلقة: ${assignment.groupId.name}` : 'واجب فردي مخصص'}
             {assignment.createdBy?.fullName
-              ? ` • المعلم: ${assignment.createdBy.fullName}`
+              ? ` — المعلم: ${assignment.createdBy.fullName}`
               : ''}
-            {' • الدرجة القصوى: '}
-            <span
-              dir="ltr"
-              className="inline-block tabular-nums font-semibold text-[#0F172A]"
-            >
+            {' — الدرجة القصوى: '}
+            <span dir="ltr" className="inline-block tabular-nums font-semibold text-ink">
               {assignment.maxScore ?? 10}
             </span>
           </p>
@@ -63,9 +60,9 @@ export const StudentAssignmentCard = ({ assignment, submission, onOpenSubmit }) 
       </div>
 
       {assignment.instructions && (
-        <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 text-xs text-[#475569] leading-relaxed">
+        <p className="rounded-xl bg-canvas border border-hairline-subtle px-4 py-3 text-xs text-ink leading-relaxed">
           {assignment.instructions}
-        </div>
+        </p>
       )}
 
       {submission && !submission.alreadySubmittedPrior && (
@@ -78,33 +75,31 @@ export const StudentAssignmentCard = ({ assignment, submission, onOpenSubmit }) 
           />
 
           {submission.score != null && (
-            <div className="rounded-xl border border-[#CBEAD9] bg-[#EAF7F2]/60 p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#0D7A5F]">
+            <div className="rounded-xl border border-brand-border bg-brand-soft p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-semibold text-brand">
                 درجة المعلم:{' '}
                 <span dir="ltr" className="inline-block tabular-nums font-bold">
                   {submission.score} / {assignment.maxScore ?? 10}
                 </span>
               </span>
-              {submission.feedback && (
-                <span className="text-[#0F172A]">{submission.feedback}</span>
-              )}
+              {submission.feedback && <span className="text-ink">{submission.feedback}</span>}
             </div>
           )}
         </div>
       )}
 
-      <div className="pt-2 border-t border-[#EBF0EE] flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center flex-wrap gap-3 text-xs text-[#64748B]">
+      <div className="pt-3 border-t border-hairline-subtle flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center flex-wrap gap-3 text-xs text-ink-muted">
           <span>
             موعد التسليم:{' '}
-            <strong className={isPastDue && !submission ? 'text-[#DC2626]' : 'text-[#0F172A]'}>
+            <strong className={isPastDue && !submission ? 'text-status-danger' : 'text-ink'}>
               {formatArabicDateTime(assignment.dueDate)}
             </strong>
           </span>
           {assignment.timeLimitMinutes && (
             <span>
               المدة المحددة:{' '}
-              <strong className="text-[#0F172A]">
+              <strong className="text-ink">
                 <span dir="ltr" className="inline-block tabular-nums">
                   {assignment.timeLimitMinutes}
                 </span>{' '}
@@ -118,7 +113,7 @@ export const StudentAssignmentCard = ({ assignment, submission, onOpenSubmit }) 
           <button
             type="button"
             onClick={() => onOpenSubmit(assignment)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-brand-border bg-brand-soft hover:bg-brand text-brand hover:text-ivory text-xs font-semibold transition-colors duration-150"
           >
             {isVoice ? (
               <Mic className="w-4 h-4" strokeWidth={1.65} />

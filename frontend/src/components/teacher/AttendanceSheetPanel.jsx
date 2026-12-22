@@ -100,13 +100,11 @@ export const AttendanceSheetPanel = ({
 
   if (!session) {
     return (
-      <section className="bg-surface border border-hairline rounded-2xl p-6">
-        <EmptyState
-          icon={Users}
-          title="اختر جلسة لعرض كشف الحضور"
-          description="حدد إحدى جلسات الحلقة من القائمة أو أنشئ جلسة جديدة لبدء رصد حضور الطلاب."
-        />
-      </section>
+      <EmptyState
+        icon={Users}
+        title="اختر جلسة لعرض كشف الحضور"
+        description="حدد إحدى جلسات الحلقة من القائمة أو أنشئ جلسة جديدة لبدء رصد حضور الطلاب."
+      />
     );
   }
 
@@ -210,15 +208,15 @@ export const AttendanceSheetPanel = ({
           <div className="overflow-x-auto">
             <table className="w-full text-start border-collapse">
               <thead>
-                <tr className="border-b border-hairline text-xs font-semibold text-ink-muted">
-                  <th className="py-3 px-2 text-start">الطالب</th>
-                  <th className="py-3 px-2 text-start">حالة الحضور</th>
-                  <th className="py-3 px-2 text-start min-w-[180px]">ملاحظة</th>
+                <tr className="border-b border-hairline bg-canvas text-xs font-semibold text-ink-muted">
+                  <th className="py-3 px-3 text-start rounded-s-xl">الطالب</th>
+                  <th className="py-3 px-3 text-start">حالة الحضور</th>
+                  <th className="py-3 px-3 text-start min-w-[180px] rounded-e-xl">ملاحظة</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline-subtle">
                 {draftRows.map((row) => (
-                  <tr key={row.studentId} className="align-middle">
+                  <tr key={row.studentId} className="align-middle hover:bg-canvas transition-colors duration-150">
                     <td className="py-3.5 px-2">
                       <p className="text-sm font-semibold text-ink">{row.fullName}</p>
                       {typeof row.isIndependent === 'boolean' && (

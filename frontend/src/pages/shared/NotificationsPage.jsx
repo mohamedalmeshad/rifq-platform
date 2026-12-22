@@ -243,7 +243,7 @@ export const NotificationsPage = () => {
               id="notification-category-filter"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-3.5 py-2 rounded-xl border border-[#E3EAE6] bg-white text-xs font-medium text-[#475569] focus:outline-none focus:border-[#0D7A5F]"
+              className="px-3.5 py-2 rounded-xl border border-hairline bg-surface text-xs font-medium text-ink focus:outline-none focus:border-brand"
             >
               <option value="ALL">كل الأنواع</option>
               <option value="REVISION">خطط المراجعة</option>
@@ -260,12 +260,12 @@ export const NotificationsPage = () => {
           type="button"
           onClick={handleMarkAllRead}
           disabled={markingAll || unreadCount === 0}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] text-xs font-semibold text-[#0F172A] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-hairline bg-surface hover:bg-canvas text-xs font-semibold text-ink disabled:opacity-45 disabled:cursor-not-allowed transition-colors duration-150"
         >
           {markingAll ? (
             <Loader2 className="w-3.5 h-3.5 animate-spin" strokeWidth={1.65} />
           ) : (
-            <CheckCheck className="w-3.5 h-3.5 text-[#0D7A5F]" strokeWidth={1.65} />
+            <CheckCheck className="w-3.5 h-3.5 text-brand" strokeWidth={1.65} />
           )}
           <span>تحديد الكل كمقروء</span>
         </button>
@@ -274,19 +274,17 @@ export const NotificationsPage = () => {
       {loading ? (
         <MasterDetailSkeleton />
       ) : filteredNotifications.length === 0 ? (
-        <div className="bg-white border border-[#E3EAE6] rounded-2xl p-8">
-          <EmptyState
-            icon={Bell}
-            title="لا توجد تنبيهات مطابقة حالياً"
-            description="جرّب تغيير خيارات التصفية لعرض بقية التنبيهات المسجلة."
-          />
-        </div>
+        <EmptyState
+          icon={Bell}
+          title="لا توجد تنبيهات مطابقة حالياً"
+          description="جرّب تغيير خيارات التصفية لعرض بقية التنبيهات المسجلة."
+        />
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6 space-y-4">
+          <section className="lg:col-span-7 bg-surface border border-hairline rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-bold text-[#0F172A]">آخر التنبيهات</h2>
-              <span className="text-xs font-semibold text-[#B45309]">
+              <h2 className="text-base font-bold text-ink">آخر التنبيهات</h2>
+              <span className="text-xs font-semibold text-status-warning">
                 <span dir="ltr" className="inline-block tabular-nums">
                   {scopedUnreadCount}
                 </span>{' '}

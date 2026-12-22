@@ -204,11 +204,11 @@ export const AdminDashboard = () => {
             <div className="overflow-x-auto">
               <table className="w-full text-start border-collapse">
                 <thead>
-                  <tr className="border-b border-hairline text-xs font-semibold text-ink-muted">
-                    <th className="py-3 px-3 text-start">الفرع</th>
+                  <tr className="border-b border-hairline bg-canvas text-xs font-semibold text-ink-muted">
+                    <th className="py-3 px-3 text-start rounded-s-xl">الفرع</th>
                     <th className="py-3 px-3 text-start">مدير الفرع</th>
                     <th className="py-3 px-3 text-start">الحلقات</th>
-                    <th className="py-3 px-3 text-start">الحالة</th>
+                    <th className="py-3 px-3 text-start rounded-e-xl">الحالة</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-hairline-subtle text-xs">
@@ -226,9 +226,13 @@ export const AdminDashboard = () => {
                         )}
                       </td>
                       <td className="py-3.5 px-3 text-ink-muted">
-                        <span dir="ltr" className="inline-block">
-                          {branch.managerUserId?.email || 'غير معيّن'}
-                        </span>
+                        {branch.managerUserId?.email ? (
+                          <span dir="ltr" className="inline-block">
+                            {branch.managerUserId.email}
+                          </span>
+                        ) : (
+                          'غير معيّن'
+                        )}
                       </td>
                       <td className="py-3.5 px-3 font-semibold text-ink">
                         <span dir="ltr" className="inline-block tabular-nums">
@@ -284,9 +288,13 @@ export const AdminDashboard = () => {
                     <div className="min-w-0 space-y-1">
                       <p className="text-xs font-bold text-ink">{parsed.label}</p>
                       <p className="text-[11px] text-ink-muted truncate">
-                        <span dir="ltr" className="inline-block">
-                          {item.performedBy?.email || 'النظام'}
-                        </span>
+                        {item.performedBy?.email ? (
+                          <span dir="ltr" className="inline-block">
+                            {item.performedBy.email}
+                          </span>
+                        ) : (
+                          'النظام'
+                        )}
                         {roleLabel ? ` — ${roleLabel}` : ''}
                       </p>
                     </div>

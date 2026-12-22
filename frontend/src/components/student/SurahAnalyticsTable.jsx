@@ -4,10 +4,10 @@ import { CardListSkeleton } from '../ui/Skeleton';
 import { getSurahArabicName } from '../../utils/quranSurahs';
 
 export const SurahAnalyticsTable = ({ loading, surahs = [] }) => (
-  <section className="bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+  <section className="bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
     <div className="mb-4">
-      <h2 className="text-base font-bold text-[#0F172A]">تحليل مستوى السور المحفوظة</h2>
-      <p className="text-xs text-[#64748B] mt-0.5">
+      <h2 className="text-base font-bold text-ink">تحليل مستوى السور المحفوظة</h2>
+      <p className="text-xs text-ink-muted mt-0.5">
         متوسط درجات الحفظ والتجويد وعدد الأخطاء المسجلة في الجلسات المعتمدة
       </p>
     </div>
@@ -22,9 +22,9 @@ export const SurahAnalyticsTable = ({ loading, surahs = [] }) => (
       />
     ) : (
       <div className="overflow-x-auto">
-        <table className="w-full text-xs text-start">
+        <table className="w-full text-xs text-start border-collapse">
           <thead>
-            <tr className="border-b border-[#EBF0EE] bg-[#F8FAF9] text-[#64748B]">
+            <tr className="border-b border-hairline bg-canvas text-ink-muted">
               <th className="py-3 px-3 font-semibold text-start rounded-s-xl">السورة</th>
               <th className="py-3 px-3 font-semibold text-start">متوسط الحفظ</th>
               <th className="py-3 px-3 font-semibold text-start">متوسط التجويد</th>
@@ -32,30 +32,30 @@ export const SurahAnalyticsTable = ({ loading, surahs = [] }) => (
               <th className="py-3 px-3 font-semibold text-start rounded-e-xl">آخر مراجعة</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EBF0EE]">
+          <tbody className="divide-y divide-hairline-subtle">
             {surahs.map((surahRow) => {
               const daysAgo = Math.round(Number(surahRow.daysSinceLastReview) || 0);
               return (
-                <tr key={surahRow.surah} className="hover:bg-[#F8FAF9]">
-                  <td className="py-3 px-3 font-quran text-base font-bold text-[#0F172A]">
+                <tr key={surahRow.surah} className="hover:bg-canvas transition-colors duration-150">
+                  <td className="py-3 px-3 font-quran text-base font-bold text-ink">
                     {getSurahArabicName(surahRow.surah, surahRow.arabicName)}
                   </td>
-                  <td className="py-3 px-3 font-bold text-[#0F172A]">
+                  <td className="py-3 px-3 font-bold text-ink">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {surahRow.averageScore} / 10
                     </span>
                   </td>
-                  <td className="py-3 px-3 font-semibold text-[#475569]">
+                  <td className="py-3 px-3 font-semibold text-ink-muted">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {surahRow.averageTajweedScore} / 10
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-[#475569]">
+                  <td className="py-3 px-3 text-ink-muted">
                     <span dir="ltr" className="inline-block tabular-nums">
                       {surahRow.totalMistakes}
                     </span>
                   </td>
-                  <td className="py-3 px-3 text-[#64748B]">
+                  <td className="py-3 px-3 text-ink-muted">
                     {daysAgo === 0 ? 'اليوم' : `منذ ${daysAgo} يوم`}
                   </td>
                 </tr>

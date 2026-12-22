@@ -248,12 +248,12 @@ export const ParentDashboard = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <section className="lg:col-span-7 bg-white border border-[#E3EAE6] rounded-2xl p-5 sm:p-6">
+        <section className="lg:col-span-7 bg-surface border border-hairline rounded-2xl p-5 sm:p-6">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="text-base font-bold text-[#0F172A]">بطاقات متابعة الأبناء</h2>
+            <h2 className="text-base font-bold text-ink">بطاقات متابعة الأبناء</h2>
             <Link
               to="/parent/evaluations"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
             >
               <span>التقييمات والسجل القرآني</span>
               <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />

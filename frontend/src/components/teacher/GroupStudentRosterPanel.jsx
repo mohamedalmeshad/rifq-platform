@@ -13,13 +13,11 @@ export const GroupStudentRosterPanel = ({
 }) => {
   if (!group) {
     return (
-      <section className="bg-surface border border-hairline rounded-2xl p-6">
-        <EmptyState
-          icon={Users}
-          title="اختر حلقة لعرض طلابها"
-          description="حدد إحدى الحلقات المسندة إليك لاستعراض قائمة الطلاب المسجلين ومتابعة التسميع وخطط المراجعة."
-        />
-      </section>
+      <EmptyState
+        icon={Users}
+        title="اختر حلقة لعرض طلابها"
+        description="حدد إحدى الحلقات المسندة إليك لاستعراض قائمة الطلاب المسجلين ومتابعة التسميع وخطط المراجعة."
+      />
     );
   }
 
