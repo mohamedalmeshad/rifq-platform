@@ -21,14 +21,14 @@ export const NavbarNotificationsDropdown = ({
       onClick={onToggle}
       aria-expanded={open}
       aria-haspopup="menu"
-      className="relative w-10 h-10 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] flex items-center justify-center text-[#475569] transition-colors"
+      className="relative w-10 h-10 rounded-xl border border-hairline bg-surface hover:bg-canvas flex items-center justify-center text-ink-muted hover:text-ink transition-colors duration-150"
       aria-label={`الإشعارات (${unreadCount} غير مقروءة)`}
     >
       <Bell className="w-[18px] h-[18px]" strokeWidth={1.65} />
       {unreadCount > 0 && (
         <span
           dir="ltr"
-          className="absolute -top-1 -start-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-bold flex items-center justify-center tabular-nums"
+          className="absolute -top-1 -start-1 min-w-[18px] h-[18px] px-1 rounded-full bg-brand text-ivory text-[10px] font-semibold flex items-center justify-center tabular-nums"
         >
           {unreadCount > 9 ? '9+' : unreadCount}
         </span>
@@ -36,12 +36,12 @@ export const NavbarNotificationsDropdown = ({
     </button>
 
     {open && (
-      <div className="absolute end-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white border border-[#E3EAE6] z-40 overflow-hidden">
-        <div className="px-4 py-3 border-b border-[#E3EAE6] flex items-center justify-between bg-[#F8FAF9]">
+      <div className="absolute end-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface border border-hairline z-40 overflow-hidden animate-fade-slide">
+        <div className="px-4 py-3 border-b border-hairline flex items-center justify-between bg-canvas">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-bold text-[#0F172A]">الإشعارات</span>
+            <span className="text-sm font-bold text-ink">الإشعارات</span>
             {unreadCount > 0 && (
-              <StatusBadge tone="amber">
+              <StatusBadge tone="warning">
                 <span dir="ltr" className="inline-block tabular-nums">
                   {unreadCount}
                 </span>{' '}
@@ -55,7 +55,7 @@ export const NavbarNotificationsDropdown = ({
               type="button"
               onClick={onMarkAllRead}
               disabled={markingAll}
-              className="inline-flex items-center gap-1 text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E] disabled:opacity-50"
+              className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover disabled:opacity-50 transition-colors duration-150"
             >
               <CheckCheck className="w-3.5 h-3.5" strokeWidth={1.65} />
               <span>تحديد الكل كمقروء</span>
@@ -63,9 +63,9 @@ export const NavbarNotificationsDropdown = ({
           )}
         </div>
 
-        <div className="max-h-80 overflow-y-auto divide-y divide-[#EBF0EE]">
+        <div className="max-h-80 overflow-y-auto divide-y divide-hairline-subtle">
           {notifications.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#64748B]">
+            <div className="p-6 text-center text-xs text-ink-muted">
               لا توجد إشعارات جديدة حالياً.
             </div>
           ) : (
@@ -74,23 +74,19 @@ export const NavbarNotificationsDropdown = ({
                 key={notif._id}
                 type="button"
                 onClick={() => onSelectNotification(notif)}
-                className={`w-full text-start px-4 py-3 hover:bg-[#F8FAF9] transition-colors flex items-start gap-3 ${
-                  !notif.isRead ? 'bg-[#EAF7F2]/40' : 'bg-white'
-                }`}
+                className={`w-full text-start px-4 py-3 hover:bg-canvas transition-colors duration-150 flex items-start gap-3 ${!notif.isRead ? 'bg-brand-soft/60' : 'bg-surface'
+                  }`}
               >
                 <span
-                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
-                    !notif.isRead ? 'bg-[#0D7A5F]' : 'bg-[#CBD7D2]'
-                  }`}
+                  className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${!notif.isRead ? 'bg-brand' : 'bg-hairline'
+                    }`}
                 />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-bold text-[#0F172A] leading-snug">
-                    {notif.title}
-                  </p>
-                  <p className="text-xs text-[#475569] mt-0.5 leading-relaxed line-clamp-2">
+                  <p className="text-xs font-bold text-ink leading-snug">{notif.title}</p>
+                  <p className="text-xs text-ink-muted mt-0.5 leading-relaxed line-clamp-2">
                     {notif.message}
                   </p>
-                  <p className="text-[11px] text-[#64748B] mt-1">
+                  <p className="text-[11px] text-ink-muted mt-1">
                     {formatArabicDateTime(notif.createdAt)}
                   </p>
                 </div>
@@ -99,11 +95,11 @@ export const NavbarNotificationsDropdown = ({
           )}
         </div>
 
-        <div className="px-4 py-2.5 border-t border-[#E3EAE6] bg-[#F8FAF9]">
+        <div className="px-4 py-2.5 border-t border-hairline bg-canvas">
           <Link
             to={allNotificationsPath}
             onClick={onClose}
-            className="inline-flex items-center justify-center gap-1.5 w-full text-xs font-semibold text-[#0D7A5F] hover:text-[#0A644E]"
+            className="inline-flex items-center justify-center gap-1.5 w-full text-xs font-semibold text-brand hover:text-brand-hover transition-colors duration-150"
           >
             <span>عرض جميع الإشعارات</span>
             <ArrowLeft className="w-3.5 h-3.5" strokeWidth={1.65} />

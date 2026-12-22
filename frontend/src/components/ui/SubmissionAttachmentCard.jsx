@@ -61,13 +61,13 @@ export const SubmissionAttachmentCard = ({
 
   if (!isAudio) {
     return (
-      <div className="rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] p-3.5 flex items-start gap-2.5">
-        <div className="w-8 h-8 rounded-lg bg-white border border-[#E3EAE6] text-[#475569] flex items-center justify-center shrink-0">
+      <div className="rounded-xl border border-hairline-subtle bg-surface-subtle p-3.5 flex items-start gap-2.5">
+        <div className="w-8 h-8 rounded-lg bg-surface border border-hairline text-ink-muted flex items-center justify-center shrink-0">
           <FileText className="w-4 h-4" strokeWidth={1.65} />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold text-[#64748B] mb-1">محتوى الإجابة المرسلة</p>
-          <p className="text-xs text-[#0F172A] leading-relaxed whitespace-pre-wrap break-words">
+          <p className="text-[11px] font-semibold text-ink-muted mb-1">محتوى الإجابة المرسلة</p>
+          <p className="text-xs text-ink leading-relaxed whitespace-pre-wrap break-words">
             {submissionContent}
           </p>
         </div>
@@ -95,11 +95,15 @@ export const SubmissionAttachmentCard = ({
   };
 
   const displayDuration =
-    resolvedDuration > 0 ? resolvedDuration : Number(durationSeconds) > 0 ? Number(durationSeconds) : 0;
+    resolvedDuration > 0
+      ? resolvedDuration
+      : Number(durationSeconds) > 0
+      ? Number(durationSeconds)
+      : 0;
 
   return (
     <div
-      className={`rounded-xl border border-[#EBF0EE] bg-[#F8FAF9] ${
+      className={`rounded-xl border border-hairline-subtle bg-surface-subtle ${
         compact ? 'p-3' : 'p-3.5 sm:p-4'
       }`}
     >
@@ -129,14 +133,14 @@ export const SubmissionAttachmentCard = ({
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3 min-w-0 flex-1">
           {audioUnavailable ? (
-            <div className="w-9 h-9 rounded-xl bg-white border border-[#E3EAE6] text-[#64748B] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-surface border border-hairline text-ink-muted flex items-center justify-center shrink-0">
               <Mic className="w-4 h-4" strokeWidth={1.65} />
             </div>
           ) : (
             <button
               type="button"
               onClick={handleTogglePlay}
-              className="w-9 h-9 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white flex items-center justify-center shrink-0 transition-colors"
+              className="w-9 h-9 rounded-xl bg-brand hover:bg-brand-hover text-ivory flex items-center justify-center shrink-0 transition-colors duration-150"
               aria-label={isPlaying ? 'إيقاف تشغيل التلاوة' : 'تشغيل التلاوة المسجلة'}
             >
               {isPlaying ? (
@@ -149,18 +153,21 @@ export const SubmissionAttachmentCard = ({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center flex-wrap gap-2">
-              <p className="text-xs font-bold text-[#0F172A]">
-                {extractAudioFormatLabel(submissionContent, Boolean(cachedBlobUrl) || isLiveVerified)}
+              <p className="text-xs font-bold text-ink">
+                {extractAudioFormatLabel(
+                  submissionContent,
+                  Boolean(cachedBlobUrl) || isLiveVerified
+                )}
               </p>
               {(Boolean(cachedBlobUrl) || isLiveVerified) && (
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[#EAF7F2] text-[#0D7A5F] border border-[#CBEAD9]">
+                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-status-success-bg text-status-success border border-status-success-border">
                   مسجّل داخل المنصة
                 </span>
               )}
             </div>
 
             {audioUnavailable ? (
-              <p className="text-[11px] text-[#64748B] mt-1 leading-relaxed">
+              <p className="text-[11px] text-ink-muted mt-1 leading-relaxed">
                 تم حفظ مرفق التلاوة في سجل التسليم (يتعذّر تشغيل الملف الصوتي الخارجي في البيئة المحلية).
               </p>
             ) : (
@@ -173,7 +180,7 @@ export const SubmissionAttachmentCard = ({
                 />
                 <span
                   dir="ltr"
-                  className="inline-block tabular-nums text-[11px] font-medium text-[#64748B] shrink-0"
+                  className="inline-block tabular-nums text-[11px] font-medium text-ink-muted shrink-0"
                 >
                   {formatDurationClock(currentTime)}
                   {displayDuration > 0 ? ` / ${formatDurationClock(displayDuration)}` : ''}
@@ -184,7 +191,7 @@ export const SubmissionAttachmentCard = ({
         </div>
 
         {!audioUnavailable && (
-          <Volume2 className="w-4 h-4 text-[#64748B] shrink-0 hidden sm:block" strokeWidth={1.65} />
+          <Volume2 className="w-4 h-4 text-ink-muted shrink-0 hidden sm:block" strokeWidth={1.65} />
         )}
       </div>
     </div>

@@ -1,9 +1,13 @@
 const TONE_CLASSES = {
-  emerald: 'bg-[#EAF7F2] text-[#0D7A5F] border-[#CBEAD9]',
-  blue: 'bg-[#EFF6FF] text-[#1D4ED8] border-[#DBEAFE]',
-  amber: 'bg-[#FFF8EB] text-[#B45309] border-[#F5DEC0]',
-  rose: 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]',
-  slate: 'bg-[#F3F6F5] text-[#64748B] border-[#E3EAE6]',
+  emerald: 'bg-status-success-bg text-status-success border-status-success-border',
+  success: 'bg-status-success-bg text-status-success border-status-success-border',
+  blue: 'bg-brand-soft text-brand border-brand-border',
+  amber: 'bg-status-warning-bg text-status-warning border-status-warning-border',
+  warning: 'bg-status-warning-bg text-status-warning border-status-warning-border',
+  rose: 'bg-status-danger-bg text-status-danger border-status-danger-border',
+  danger: 'bg-status-danger-bg text-status-danger border-status-danger-border',
+  slate: 'bg-status-neutral-bg text-status-neutral border-status-neutral-border',
+  neutral: 'bg-status-neutral-bg text-status-neutral border-status-neutral-border',
 };
 
 export const StatusBadge = ({ children, tone = 'emerald', dot = false, className = '' }) => {
@@ -11,7 +15,7 @@ export const StatusBadge = ({ children, tone = 'emerald', dot = false, className
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${toneStyle} ${className}`}
+      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${toneStyle} ${className}`}
     >
       {dot && <span className="w-1.5 h-1.5 rounded-full bg-current opacity-85" />}
       {children}

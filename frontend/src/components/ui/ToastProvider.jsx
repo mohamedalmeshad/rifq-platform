@@ -13,18 +13,18 @@ const ToastContext = createContext(null);
 
 const TONE_STYLES = {
   success: {
-    container: 'bg-white border-[#CBEAD9]',
-    iconWrap: 'bg-[#EAF7F2] text-[#0D7A5F]',
+    container: 'bg-surface border-status-success-border',
+    iconWrap: 'bg-status-success-bg text-status-success',
     Icon: CheckCircle2,
   },
   error: {
-    container: 'bg-white border-[#FECACA]',
-    iconWrap: 'bg-[#FEF2F2] text-[#DC2626]',
+    container: 'bg-surface border-status-danger-border',
+    iconWrap: 'bg-status-danger-bg text-status-danger',
     Icon: AlertCircle,
   },
   info: {
-    container: 'bg-white border-[#E3EAE6]',
-    iconWrap: 'bg-[#F3F6F5] text-[#475569]',
+    container: 'bg-surface border-hairline',
+    iconWrap: 'bg-surface-subtle text-ink-muted',
     Icon: Info,
   },
 };
@@ -37,25 +37,25 @@ export const ToastCard = ({ item, onDismiss }) => {
     <div
       role="status"
       aria-live="polite"
-      className={`pointer-events-auto w-full max-w-sm rounded-2xl border p-3.5 flex items-start gap-3 transition-all ${tone.container}`}
+      className={`pointer-events-auto w-full max-w-sm rounded-xl border p-3.5 flex items-start gap-3 transition-opacity duration-150 animate-fade-slide ${tone.container}`}
     >
       <div
-        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${tone.iconWrap}`}
+        className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${tone.iconWrap}`}
       >
         <Icon className="w-4 h-4" strokeWidth={1.65} />
       </div>
 
       <div className="min-w-0 flex-1 pt-0.5">
         {item.title && (
-          <p className="text-xs font-bold text-[#0F172A] leading-snug">{item.title}</p>
+          <p className="text-xs font-bold text-ink leading-snug">{item.title}</p>
         )}
-        <p className="text-xs text-[#475569] leading-relaxed">{item.message}</p>
+        <p className="text-xs text-ink-muted leading-relaxed">{item.message}</p>
       </div>
 
       <button
         type="button"
         onClick={() => onDismiss(item.id)}
-        className="p-1 rounded-lg text-[#64748B] hover:text-[#0F172A] hover:bg-[#F3F6F5]"
+        className="p-1 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors duration-150"
         aria-label="إغلاق التنبيه"
       >
         <X className="w-3.5 h-3.5" strokeWidth={1.65} />
@@ -146,11 +146,11 @@ export const useToast = () => {
   const ctx = useContext(ToastContext);
   if (!ctx) {
     return {
-      show: () => {},
-      success: () => {},
-      error: () => {},
-      info: () => {},
-      dismiss: () => {},
+      show: () => { },
+      success: () => { },
+      error: () => { },
+      info: () => { },
+      dismiss: () => { },
     };
   }
   return ctx;

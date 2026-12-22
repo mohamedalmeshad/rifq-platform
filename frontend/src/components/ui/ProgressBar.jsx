@@ -1,8 +1,8 @@
 const BAR_TONES = {
-  emerald: 'bg-[#0D7A5F]',
-  amber: 'bg-[#B45309]',
-  rose: 'bg-[#DC2626]',
-  slate: 'bg-[#64748B]',
+  emerald: 'bg-brand',
+  amber: 'bg-status-warning',
+  rose: 'bg-status-danger',
+  slate: 'bg-ink-muted',
 };
 
 export const ProgressBar = ({
@@ -20,14 +20,14 @@ export const ProgressBar = ({
 
   return (
     <div
-      className={`w-full ${heightClass} bg-[#EBF0EE] rounded-full overflow-hidden ${className}`}
+      className={`w-full ${heightClass} bg-hairline-subtle rounded-full overflow-hidden ${className}`}
       role="progressbar"
       aria-valuenow={Math.round(percent)}
       aria-valuemin={0}
       aria-valuemax={100}
     >
       <div
-        className={`h-full ${barTone} rounded-full transition-all duration-300`}
+        className={`h-full ${barTone} rounded-full transition-all duration-150`}
         style={{ width: `${percent}%` }}
       />
     </div>

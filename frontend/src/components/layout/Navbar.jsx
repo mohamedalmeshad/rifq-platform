@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ChevronDown, LogOut, Menu, Volume2 } from 'lucide-react';
 import { isRequestCanceled } from '../../api/axiosClient';
 import { notificationsApi } from '../../api/notificationsApi';
+import { getCachedQueryData, subscribeQueryCache } from '../../cache/queryCache';
 import { useAuth } from '../../context/AuthContext';
 import { useAccessibility } from '../../context/AccessibilityContext';
 import { StatusBadge } from '../common/StatusBadge';
@@ -16,14 +17,27 @@ import {
   getUserInitials,
 } from '../../utils/formatters';
 
+const readCachedNavbarNotifications = () => {
+  const cached = getCachedQueryData('/notifications', { limit: 5 });
+  const payload = cached?.data;
+  return {
+    notifications: Array.isArray(payload?.notifications) ? payload.notifications : [],
+    unreadCount: Number(payload?.unreadCount) || 0,
+  };
+};
+
 export const Navbar = ({ onOpenMobileMenu }) => {
   const navigate = useNavigate();
   const { user, studentMeta, branchMeta, logout } = useAuth();
   const { isLargeFont, toggleFontScale } = useAccessibility();
   const abortRef = useRef(null);
 
-  const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [notifications, setNotifications] = useState(
+    () => readCachedNavbarNotifications().notifications
+  );
+  const [unreadCount, setUnreadCount] = useState(
+    () => readCachedNavbarNotifications().unreadCount
+  );
   const [notifOpen, setNotifOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [audioHintOpen, setAudioHintOpen] = useState(false);
@@ -56,9 +70,23 @@ export const Navbar = ({ onOpenMobileMenu }) => {
   useEffect(() => {
     fetchNotifications();
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, fetchNotifications);
+
+    const unsubscribe = subscribeQueryCache((event) => {
+      if (event.type === 'revalidate' && event.path === '/notifications') {
+        const payload = event.data?.data;
+        if (Array.isArray(payload?.notifications)) {
+          setNotifications(payload.notifications.slice(0, 5));
+        }
+        if (Number.isFinite(Number(payload?.unreadCount))) {
+          setUnreadCount(Number(payload.unreadCount));
+        }
+      }
+    });
+
     return () => {
       abortRef.current?.abort();
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, fetchNotifications);
+      unsubscribe();
     };
   }, [fetchNotifications]);
 
@@ -137,23 +165,23 @@ export const Navbar = ({ onOpenMobileMenu }) => {
   const getRolePill = () => {
     if (user?.role === 'STUDENT') {
       if (studentMeta && studentMeta.isIndependent === false) {
-        return { text: 'بمتابعة ولي الأمر', tone: 'amber' };
+        return { text: 'بمتابعة ولي الأمر', tone: 'warning' };
       }
-      return { text: 'طالب مستقل', tone: 'blue' };
+      return { text: 'طالب مستقل', tone: 'neutral' };
     }
     if (user?.role === 'TEACHER') {
-      return { text: 'معلم الحلقات', tone: 'emerald' };
+      return { text: 'معلم الحلقات', tone: 'success' };
     }
     if (user?.role === 'MANAGER') {
       return {
         text: branchMeta?.name ? `مدير ${branchMeta.name}` : 'مدير الفرع',
-        tone: 'emerald',
+        tone: 'success',
       };
     }
     if (user?.role === 'PARENT') {
-      return { text: 'ولي أمر', tone: 'emerald' };
+      return { text: 'ولي أمر', tone: 'success' };
     }
-    return { text: ROLE_ARABIC_LABELS[user?.role] || 'مستخدم', tone: 'emerald' };
+    return { text: ROLE_ARABIC_LABELS[user?.role] || 'مستخدم', tone: 'neutral' };
   };
 
   const getContextualSubtitle = () => {
@@ -164,13 +192,13 @@ export const Navbar = ({ onOpenMobileMenu }) => {
         .filter(Boolean);
       if (primaryGroupName) {
         return secondaryNames.length > 0
-          ? `${primaryGroupName} • ${secondaryNames[0]}`
+          ? `${primaryGroupName}، ${secondaryNames[0]}`
           : primaryGroupName;
       }
-      return 'حفظ القرآن الكريم • التجويد التطبيقي';
+      return 'حفظ القرآن الكريم والتجويد التطبيقي';
     }
     if (user?.role === 'MANAGER' && branchMeta?.name) {
-      return `${branchMeta.name} • إدارة الحلقات والطلاب`;
+      return `${branchMeta.name} — إدارة الحلقات والطلاب`;
     }
     return new Intl.DateTimeFormat('ar-EG', {
       weekday: 'long',
@@ -183,12 +211,12 @@ export const Navbar = ({ onOpenMobileMenu }) => {
   const rolePill = getRolePill();
 
   return (
-    <header className="min-h-[76px] bg-white border-b border-[#E3EAE6] px-4 sm:px-7 py-3 flex items-center justify-between gap-4 sticky top-0 z-30">
+    <header className="min-h-[72px] bg-surface border-b border-hairline px-4 sm:px-8 py-3 flex items-center justify-between gap-4 sticky top-0 z-30">
       <div className="flex items-center gap-3.5 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2.5 rounded-xl border border-[#E3EAE6] text-[#475569] hover:bg-[#F8FAF9]"
+          className="lg:hidden p-2 rounded-xl border border-hairline text-ink-muted hover:text-ink hover:bg-canvas transition-colors duration-150"
           aria-label="فتح القائمة الجانبية"
         >
           <Menu className="w-5 h-5" strokeWidth={1.65} />
@@ -196,21 +224,21 @@ export const Navbar = ({ onOpenMobileMenu }) => {
 
         <div className="min-w-0">
           <div className="flex items-center flex-wrap gap-2.5">
-            <h2 className="text-base sm:text-lg font-bold text-[#0F172A] truncate">
+            <h2 className="text-base sm:text-lg font-bold text-ink truncate">
               مرحباً، {displayName}
             </h2>
             <StatusBadge tone={rolePill.tone}>{rolePill.text}</StatusBadge>
           </div>
-          <p className="text-xs text-[#64748B] truncate mt-0.5">{getContextualSubtitle()}</p>
+          <p className="text-xs text-ink-muted truncate mt-0.5">{getContextualSubtitle()}</p>
         </div>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
         <div
           ref={audioHintRef}
-          className="relative hidden sm:flex items-center gap-2 rounded-2xl border border-[#E3EAE6] bg-white px-3 py-1.5"
+          className="relative hidden sm:flex items-center gap-1 rounded-xl border border-hairline bg-surface px-2.5 py-1"
         >
-          <span className="text-xs font-semibold text-[#475569] pe-1">إتاحة الوصول</span>
+          <span className="text-xs font-medium text-ink-muted pe-1.5">إتاحة الوصول</span>
           <button
             type="button"
             onClick={toggleFontScale}
@@ -225,11 +253,10 @@ export const Navbar = ({ onOpenMobileMenu }) => {
                 : 'تكبير حجم النصوص القرآنية والواجهة'
             }
             aria-pressed={isLargeFont}
-            className={`px-2 py-1 rounded-lg text-xs font-bold transition-colors ${
-              isLargeFont
-                ? 'bg-[#0D7A5F] text-white'
-                : 'bg-[#EAF7F2] text-[#0D7A5F] hover:bg-[#DDF2E9]'
-            }`}
+            className={`px-2 py-1 rounded-lg text-xs font-semibold transition-colors duration-150 ${isLargeFont
+              ? 'bg-brand text-ivory'
+              : 'text-ink-muted hover:bg-surface-subtle hover:text-ink'
+              }`}
           >
             Aa
           </button>
@@ -238,15 +265,15 @@ export const Navbar = ({ onOpenMobileMenu }) => {
             onClick={() => setAudioHintOpen((prev) => !prev)}
             title="التوجيه الصوتي والنطق باللمس"
             aria-expanded={audioHintOpen}
-            className="p-1.5 rounded-lg text-[#0D7A5F] hover:bg-[#EAF7F2] transition-colors"
+            className="p-1.5 rounded-lg text-ink-muted hover:text-brand hover:bg-brand-soft transition-colors duration-150"
             aria-label="التوجيه الصوتي والنطق باللمس"
           >
             <Volume2 className="w-4 h-4" strokeWidth={1.65} />
           </button>
 
           {audioHintOpen && (
-            <div className="absolute top-full end-0 mt-2 w-64 rounded-xl bg-white border border-[#E3EAE6] p-3 text-xs text-[#475569] z-40">
-              <p className="font-bold text-[#0D7A5F] mb-1">التوجيه الصوتي والنطق باللمس</p>
+            <div className="absolute top-full end-0 mt-2 w-64 rounded-xl bg-surface border border-hairline p-3.5 text-xs text-ink-muted z-40 animate-fade-slide">
+              <p className="font-semibold text-ink mb-1">التوجيه الصوتي والنطق باللمس</p>
               <p className="leading-relaxed">
                 ستتوفر ميزة الاستماع الفوري لتلاوة الآيات والتوجيه الصوتي الميسّر قريباً لدعم التعلّم السمعي.
               </p>
@@ -276,27 +303,27 @@ export const Navbar = ({ onOpenMobileMenu }) => {
             onClick={() => setUserMenuOpen((prev) => !prev)}
             aria-expanded={userMenuOpen}
             aria-haspopup="menu"
-            className="flex items-center gap-2 p-1 pe-2.5 rounded-2xl border border-[#E3EAE6] bg-white hover:bg-[#F8FAF9] transition-colors"
+            className="flex items-center gap-2 p-1 pe-2.5 rounded-xl border border-hairline bg-surface hover:bg-canvas transition-colors duration-150"
             aria-label="قائمة الحساب الشخصي"
           >
-            <div className="w-8 h-8 rounded-xl bg-[#EAF7F2] border border-[#CBEAD9] text-[#0D7A5F] text-xs font-bold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-brand-soft border border-brand-border text-brand text-xs font-semibold flex items-center justify-center shrink-0">
               {initials}
             </div>
             <ChevronDown
-              className="w-3.5 h-3.5 text-[#64748B] hidden sm:block"
+              className="w-3.5 h-3.5 text-ink-muted hidden sm:block"
               strokeWidth={1.65}
             />
           </button>
 
           {userMenuOpen && (
-            <div className="absolute end-0 mt-2 w-64 rounded-2xl bg-white border border-[#E3EAE6] p-2 z-40">
-              <div className="px-3 py-2.5 border-b border-[#EBF0EE]">
-                <p className="text-sm font-bold text-[#0F172A] truncate">{displayName}</p>
-                <p dir="ltr" className="text-xs text-[#64748B] truncate mt-0.5 text-start">
+            <div className="absolute end-0 mt-2 w-64 rounded-xl bg-surface border border-hairline p-2 z-40 animate-fade-slide">
+              <div className="px-3 py-2.5 border-b border-hairline-subtle">
+                <p className="text-sm font-bold text-ink truncate">{displayName}</p>
+                <p dir="ltr" className="text-xs text-ink-muted truncate mt-0.5 text-start">
                   {user?.email}
                 </p>
                 <div className="mt-2">
-                  <StatusBadge tone="emerald">
+                  <StatusBadge tone="neutral">
                     {ROLE_ARABIC_LABELS[user?.role] || user?.role}
                   </StatusBadge>
                 </div>
@@ -305,7 +332,7 @@ export const Navbar = ({ onOpenMobileMenu }) => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full mt-1 px-3 py-2.5 rounded-xl text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] flex items-center gap-2 transition-colors"
+                className="w-full mt-1 px-3 py-2 rounded-lg text-xs font-semibold text-status-danger hover:bg-status-danger-bg flex items-center gap-2 transition-colors duration-150"
               >
                 <LogOut className="w-4 h-4 rtl:rotate-180" strokeWidth={1.65} />
                 <span>تسجيل الخروج</span>

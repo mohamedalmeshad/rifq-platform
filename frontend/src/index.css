@@ -3,51 +3,147 @@
 @tailwind utilities;
 
 :root {
+  /* Architectural Heritage Minimalism — RGB Triplet Source of Truth */
+  --rifq-canvas: 252 251 249;
+  /* #FCFBF9 Warm Alabaster */
+  --rifq-surface: 255 255 255;
+  /* #FFFFFF Pure White */
+  --rifq-surface-subtle: 246 244 239;
+  /* #F6F4EF Subtle Inner Surface */
+  --rifq-hairline: 232 230 225;
+  /* #E8E6E1 Crisp 1px Hairline */
+  --rifq-hairline-subtle: 239 236 230;
+  /* #EFECE6 Subtle Hairline */
+
+  --rifq-brand: 15 46 39;
+  /* #0F2E27 Deep Matte Forest Green */
+  --rifq-brand-hover: 10 33 28;
+  /* #0A211C Deep Matte Forest Hover */
+  --rifq-brand-soft: 237 243 241;
+  /* #EDF3F1 Active Selected Tint */
+  --rifq-brand-border: 207 224 218;
+  /* #CFE0DA Calm Brand Outline */
+
+  --rifq-brass: 166 138 91;
+  /* #A68A5B Antique Brass (Hairlines & Dividers Only) */
+  --rifq-ivory: 247 245 240;
+  /* #F7F5F0 Refined Ivory on Deep Forest */
+
+  --rifq-ink: 17 28 25;
+  /* #111C19 Primary Ink */
+  --rifq-ink-muted: 96 107 104;
+  /* #606B68 Muted Label Ink */
+
+  /* Muted Semantic Status Pills */
+  --rifq-status-success-bg: 237 245 241;
+  /* #EDF5F1 */
+  --rifq-status-success: 15 81 50;
+  /* #0F5132 */
+  --rifq-status-success-border: 207 227 216;
+  /* #CFE3D8 */
+
+  --rifq-status-warning-bg: 253 246 233;
+  /* #FDF6E9 */
+  --rifq-status-warning: 154 103 0;
+  /* #9A6700 */
+  --rifq-status-warning-border: 239 224 191;
+  /* #EFE0BF */
+
+  --rifq-status-danger-bg: 253 242 242;
+  /* #FDF2F2 */
+  --rifq-status-danger: 180 35 24;
+  /* #B42318 */
+  --rifq-status-danger-border: 243 205 203;
+  /* #F3CDCB */
+
+  --rifq-status-neutral-bg: 244 243 239;
+  /* #F4F3EF */
+  --rifq-status-neutral: 82 92 89;
+  /* #525C59 */
+  --rifq-status-neutral-border: 232 230 225;
+  /* #E8E6E1 */
+
   --rifq-ui-scale: 1;
 }
 
 html[data-font-scale='large'] {
-  font-size: 112.5%; /* 18px base root scaling all rem-based Tailwind typography cleanly */
+  font-size: 112.5%;
+  /* 18px base root scaling all rem typography cleanly */
 }
 
 body {
   font-family: 'IBM Plex Sans Arabic', 'Inter', sans-serif;
-  background-color: #F7F9F8;
-  color: #0F172A;
+  background-color: rgb(var(--rifq-canvas));
+  color: rgb(var(--rifq-ink));
+}
+
+/* Preserve clean Arabic letter joining — never apply letter-spacing to Arabic UI copy */
+html[lang='ar'] body,
+html[lang='ar'] h1,
+html[lang='ar'] h2,
+html[lang='ar'] h3,
+html[lang='ar'] h4,
+html[lang='ar'] p,
+html[lang='ar'] span,
+html[lang='ar'] button,
+html[lang='ar'] label,
+html[lang='ar'] a {
+  letter-spacing: 0;
 }
 
 .font-quran {
   font-family: 'Amiri', serif;
-  line-height: 2.2;
+  line-height: 2.1;
+  letter-spacing: 0;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-@keyframes fadeSlideDown {
+/* Quiet 150ms fade for modals, dropdowns, and toasts */
+@keyframes rifqFadeIn {
   from {
     opacity: 0;
-    transform: translateY(-8px);
   }
+
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .animate-fade-slide {
-  animation: fadeSlideDown 0.22s ease-out forwards;
+  animation: rifqFadeIn 150ms ease-out forwards;
+}
+
+/* Delayed reveal for loading skeletons: eliminates 1-frame flash on 0ms SWR cache hits */
+@keyframes rifqSkeletonReveal {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.rifq-skeleton-delayed {
+  opacity: 0;
+  animation: rifqSkeletonReveal 120ms ease-out 110ms forwards;
 }
 
 :where(button, a, input, select, textarea, [role='button']):focus-visible {
-  outline: 2.5px solid #0D7A5F;
+  outline: 2px solid rgb(var(--rifq-brand));
   outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
   }
 }

@@ -12,7 +12,6 @@ import {
   LayoutGrid,
   Mic,
   ShieldCheck,
-  Sparkles,
   Users,
   Video,
 } from 'lucide-react';
@@ -45,7 +44,7 @@ export const PORTAL_CONFIG = {
       { label: 'الرئيسية', path: '/teacher', icon: LayoutGrid, exact: true },
       { label: 'حلقاتي', path: '/teacher/groups', icon: Users },
       { label: 'الجلسات والحضور', path: '/teacher/sessions', icon: CalendarCheck2 },
-      { label: 'التسميع وخطط المراجعة', path: '/teacher/rpi-studio', icon: Sparkles },
+      { label: 'التسميع وخطط المراجعة', path: '/teacher/rpi-studio', icon: ClipboardCheck },
       { label: 'الواجبات والتصحيح', path: '/teacher/assignments', icon: FileCheck2 },
       { label: 'الحصص المباشرة', path: '/teacher/online-classes', icon: Video },
       {

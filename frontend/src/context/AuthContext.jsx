@@ -5,6 +5,7 @@ import axiosClient, {
   clearStoredSession,
   getStoredSession,
 } from '../api/axiosClient';
+import { clearQueryCache } from '../cache/queryCache';
 import { ROLE_HOME_PATHS } from '../utils/formatters';
 
 const AuthContext = createContext(null);
@@ -54,6 +55,7 @@ export const AuthProvider = ({ children }) => {
 
   useEffect(() => {
     const handleExpired = () => {
+      clearQueryCache();
       setSession(null);
       setStudentMeta(null);
       setBranchMeta(null);
@@ -107,6 +109,7 @@ export const AuthProvider = ({ children }) => {
 
   const login = useCallback(
     async ({ email, password, remember = true }) => {
+      clearQueryCache();
       const response = await axiosClient.post('/auth/login', {
         email: email.trim().toLowerCase(),
         password,
@@ -119,6 +122,7 @@ export const AuthProvider = ({ children }) => {
         user: payload.user,
       };
 
+      clearQueryCache();
       persistSession(nextSession, remember);
       setSession(nextSession);
       hydrateRoleMetadata(payload.user);
@@ -139,6 +143,7 @@ export const AuthProvider = ({ children }) => {
     } catch {
       // Ignore network/token errors during logout
     } finally {
+      clearQueryCache();
       clearStoredSession();
       setSession(null);
       setStudentMeta(null);

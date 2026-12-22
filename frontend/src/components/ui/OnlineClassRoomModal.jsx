@@ -45,22 +45,22 @@ export const OnlineClassRoomModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-900/55"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-ink/50"
       role="dialog"
       aria-modal="true"
       aria-label={onlineClass.title || 'غرفة الحصة المباشرة'}
     >
-      <div className="w-full max-w-6xl h-[88vh] bg-white border border-[#E3EAE6] rounded-2xl overflow-hidden flex flex-col">
-        <div className="px-4 sm:px-5 py-3 border-b border-[#E3EAE6] bg-[#F8FAF9] flex flex-wrap items-center justify-between gap-3">
+      <div className="w-full max-w-6xl h-[88vh] bg-surface border border-hairline rounded-2xl overflow-hidden flex flex-col animate-fade-slide">
+        <div className="px-4 sm:px-5 py-3 border-b border-hairline bg-canvas flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-[#EAF7F2] text-[#0D7A5F] flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-brand-soft border border-brand-border text-brand flex items-center justify-center shrink-0">
               <Video className="w-4 h-4" strokeWidth={1.65} />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold text-[#0F172A] truncate">
+              <h3 className="text-sm font-bold text-ink truncate">
                 {onlineClass.title || 'الحصة المباشرة'}
               </h3>
-              {groupName && <p className="text-xs text-[#64748B] truncate">{groupName}</p>}
+              {groupName && <p className="text-xs text-ink-muted truncate">{groupName}</p>}
             </div>
           </div>
 
@@ -69,7 +69,7 @@ export const OnlineClassRoomModal = ({
               href={onlineClass.meetingUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E3EAE6] bg-white hover:bg-[#F3F6F5] text-xs font-semibold text-[#0F172A] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-hairline bg-surface hover:bg-surface-subtle text-xs font-semibold text-ink transition-colors duration-150"
             >
               <span>فتح في نافذة مستقلة</span>
               <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.65} />
@@ -78,7 +78,7 @@ export const OnlineClassRoomModal = ({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D7A5F] hover:bg-[#0A644E] text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-ivory text-xs font-semibold transition-colors duration-150"
             >
               <X className="w-3.5 h-3.5" strokeWidth={1.65} />
               <span>إغلاق</span>
@@ -86,7 +86,7 @@ export const OnlineClassRoomModal = ({
           </div>
         </div>
 
-        <div className="flex-1 bg-[#0F172A] relative">
+        <div className="flex-1 bg-ink relative">
           <iframe
             title={onlineClass.title || 'غرفة اللقاء المباشر'}
             src={iframeSrc}

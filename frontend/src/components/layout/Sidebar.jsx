@@ -3,15 +3,21 @@ import { NavLink } from 'react-router-dom';
 import { X } from 'lucide-react';
 import { isRequestCanceled } from '../../api/axiosClient';
 import { notificationsApi } from '../../api/notificationsApi';
+import { getCachedQueryData, subscribeQueryCache } from '../../cache/queryCache';
 import { useAuth } from '../../context/AuthContext';
 import { PORTAL_CONFIG } from '../../config/navigationConfig';
 import { NOTIFICATIONS_UPDATED_EVENT } from '../../utils/formatters';
 import rifqLogo from '../../assets/rifq_logo.svg';
 
+const readCachedUnreadCount = () => {
+  const cached = getCachedQueryData('/notifications', { limit: 1 });
+  return Number(cached?.data?.unreadCount) || 0;
+};
+
 export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
   const { user } = useAuth();
   const roleConfig = PORTAL_CONFIG[user?.role] || PORTAL_CONFIG.STUDENT;
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(() => readCachedUnreadCount());
   const abortRef = useRef(null);
 
   const loadUnreadCount = useCallback(async () => {
@@ -36,9 +42,20 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
   useEffect(() => {
     loadUnreadCount();
     window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+
+    const unsubscribe = subscribeQueryCache((event) => {
+      if (event.type === 'revalidate' && event.path === '/notifications') {
+        const nextUnread = Number(event.data?.data?.unreadCount);
+        if (Number.isFinite(nextUnread)) {
+          setUnreadCount(nextUnread);
+        }
+      }
+    });
+
     return () => {
       abortRef.current?.abort();
       window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, loadUnreadCount);
+      unsubscribe();
     };
   }, [loadUnreadCount]);
 
@@ -52,36 +69,39 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
   }, [mobileOpen, onCloseMobile]);
 
   const sidebarContent = (
-    <div className="h-full flex flex-col justify-between bg-white border-e border-[#E3EAE6] w-[268px] select-none relative overflow-hidden">
-      <div className="relative z-10">
-        <div className="h-[76px] px-5 flex items-center justify-between border-b border-[#E3EAE6]">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-[#EAF7F2] border border-[#CBEAD9] p-1.5 flex items-center justify-center shrink-0">
-              <img src={rifqLogo} alt="شعار منصة رفق" className="w-full h-full object-contain" />
-            </div>
-            <div>
-              <h1 className="text-lg font-bold text-[#0F172A] leading-tight">منصة رفق</h1>
-              <p className="text-xs text-[#64748B] mt-0.5">
-                {roleConfig.brandSubtitle || 'نور الوحي'}
-              </p>
-            </div>
+    <div className="h-full flex flex-col bg-surface border-e border-hairline w-[264px] select-none">
+      <div className="h-[72px] px-5 flex items-center justify-between border-b border-hairline shrink-0">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-canvas border border-hairline p-1.5 flex items-center justify-center shrink-0">
+            <img src={rifqLogo} alt="شعار منصة رفق" className="w-full h-full object-contain" />
           </div>
-
-          <button
-            type="button"
-            onClick={onCloseMobile}
-            className="lg:hidden p-2 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-[#F3F6F5]"
-            aria-label="إغلاق القائمة الجانبية"
-          >
-            <X className="w-5 h-5" strokeWidth={1.65} />
-          </button>
+          <div className="min-w-0">
+            <h1 className="font-quran text-xl font-bold text-ink leading-none truncate">
+              منصة رفق
+            </h1>
+            <p className="text-xs text-ink-muted mt-1 truncate">
+              {roleConfig.brandSubtitle || 'نور الوحي'}
+            </p>
+          </div>
         </div>
 
-        <div className="px-5 pt-5 pb-2">
-          <p className="text-xs font-semibold text-[#64748B]">{roleConfig.portalLabel}</p>
+        <button
+          type="button"
+          onClick={onCloseMobile}
+          className="lg:hidden p-2 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors duration-150"
+          aria-label="إغلاق القائمة الجانبية"
+        >
+          <X className="w-5 h-5" strokeWidth={1.65} />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto py-5">
+        <div className="px-5 pb-2.5 flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rotate-45 bg-brass shrink-0" aria-hidden="true" />
+          <p className="text-xs font-medium text-ink-muted">{roleConfig.portalLabel}</p>
         </div>
 
-        <nav className="px-3.5 space-y-1" aria-label={roleConfig.portalLabel}>
+        <nav className="px-3 space-y-1" aria-label={roleConfig.portalLabel}>
           {roleConfig.items.map((item) => {
             const Icon = item.icon;
             const showUnreadBadge = item.isNotificationLink && unreadCount > 0;
@@ -93,10 +113,10 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
                 end={Boolean(item.exact)}
                 onClick={onCloseMobile}
                 className={({ isActive }) =>
-                  `group relative flex items-center justify-between gap-2.5 px-3.5 py-3 rounded-xl text-sm transition-colors ${
+                  `group relative flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm transition-colors duration-150 ${
                     isActive
-                      ? 'bg-[#EAF7F2] text-[#0D7A5F] font-semibold before:content-[""] before:absolute before:inset-y-2 before:start-0 before:w-1 before:rounded-full before:bg-[#0D7A5F]'
-                      : 'text-[#475569] hover:bg-[#F8FAF9] hover:text-[#0F172A] font-medium'
+                      ? 'bg-brand-soft text-brand font-semibold before:content-[""] before:absolute before:inset-y-2 before:start-0 before:w-[3px] before:rounded-full before:bg-brand'
+                      : 'text-ink-muted hover:bg-canvas hover:text-ink font-medium'
                   }`
                 }
               >
@@ -108,7 +128,7 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
                 {showUnreadBadge && (
                   <span
                     dir="ltr"
-                    className="inline-block tabular-nums px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FFF8EB] text-[#B45309] border border-[#F5DEC0] shrink-0"
+                    className="inline-block tabular-nums px-2 py-0.5 rounded-full text-[11px] font-semibold bg-status-warning-bg text-status-warning border border-status-warning-border shrink-0"
                   >
                     {unreadCount > 99 ? '99+' : unreadCount}
                   </span>
@@ -117,15 +137,6 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
             );
           })}
         </nav>
-      </div>
-
-      <div className="relative z-10 p-5 pointer-events-none select-none">
-        <img
-          src={rifqLogo}
-          alt=""
-          aria-hidden="true"
-          className="w-28 h-28 object-contain opacity-[0.035] mx-auto"
-        />
       </div>
     </div>
   );
@@ -137,7 +148,7 @@ export const Sidebar = ({ mobileOpen, onCloseMobile }) => {
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-50 flex" role="dialog" aria-modal="true">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-ink/40"
             onClick={onCloseMobile}
             aria-hidden="true"
           />

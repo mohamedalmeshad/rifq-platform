@@ -1,37 +1,80 @@
 /** @type {import('tailwindcss').Config} */
+const withOpacity = (variableName) => `rgb(var(${variableName}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
       fontFamily: {
         sans: ['"IBM Plex Sans Arabic"', 'Inter', 'Tahoma', 'sans-serif'],
-        quran: ['"Amiri Quran"', 'Amiri', '"Scheherazade New"', 'serif'],
+        quran: ['Amiri', '"Amiri Quran"', '"Scheherazade New"', 'serif'],
         mono: ['Inter', 'monospace'],
       },
       colors: {
-        rifq: {
-          canvas: '#F7F9F8',
-          loginCanvas: '#F8F7F4',
-          card: '#FFFFFF',
-          border: '#E6ECEA',
-          primary: '#0D7A5F',
-          primaryHover: '#0A634D',
-          primaryDark: '#064E3B',
-          primaryDeep: '#042F2E',
-          primarySoft: '#EAF7F2',
-          gold: '#C59B43',
-          goldLight: '#E3C376',
-          cream: '#FFF8EB',
-          creamBorder: '#F5DEC0',
-          amberText: '#B45309',
-          blueSoft: '#EFF6FF',
-          blueText: '#1D4ED8',
-          roseSoft: '#FEF2F2',
-          roseText: '#DC2626',
+        // Approved Architectural Heritage Minimalism Semantic Tokens
+        canvas: withOpacity('--rifq-canvas'),
+        surface: {
+          DEFAULT: withOpacity('--rifq-surface'),
+          subtle: withOpacity('--rifq-surface-subtle'),
         },
-      },
-      boxShadow: {
-        card: '0 1px 3px rgba(15, 23, 42, 0.04)',
+        hairline: {
+          DEFAULT: withOpacity('--rifq-hairline'),
+          subtle: withOpacity('--rifq-hairline-subtle'),
+        },
+        brand: {
+          DEFAULT: withOpacity('--rifq-brand'),
+          hover: withOpacity('--rifq-brand-hover'),
+          soft: withOpacity('--rifq-brand-soft'),
+          border: withOpacity('--rifq-brand-border'),
+        },
+        brass: withOpacity('--rifq-brass'),
+        ivory: withOpacity('--rifq-ivory'),
+        ink: {
+          DEFAULT: withOpacity('--rifq-ink'),
+          muted: withOpacity('--rifq-ink-muted'),
+        },
+        'status-success': {
+          DEFAULT: withOpacity('--rifq-status-success'),
+          bg: withOpacity('--rifq-status-success-bg'),
+          border: withOpacity('--rifq-status-success-border'),
+        },
+        'status-warning': {
+          DEFAULT: withOpacity('--rifq-status-warning'),
+          bg: withOpacity('--rifq-status-warning-bg'),
+          border: withOpacity('--rifq-status-warning-border'),
+        },
+        'status-danger': {
+          DEFAULT: withOpacity('--rifq-status-danger'),
+          bg: withOpacity('--rifq-status-danger-bg'),
+          border: withOpacity('--rifq-status-danger-border'),
+        },
+        'status-neutral': {
+          DEFAULT: withOpacity('--rifq-status-neutral'),
+          bg: withOpacity('--rifq-status-neutral-bg'),
+          border: withOpacity('--rifq-status-neutral-border'),
+        },
+
+        // Backward-compatible aliases for untouched pages (Batches 2 & 3)
+        rifq: {
+          canvas: withOpacity('--rifq-canvas'),
+          loginCanvas: withOpacity('--rifq-canvas'),
+          card: withOpacity('--rifq-surface'),
+          border: withOpacity('--rifq-hairline'),
+          primary: withOpacity('--rifq-brand'),
+          primaryHover: withOpacity('--rifq-brand-hover'),
+          primaryDark: withOpacity('--rifq-brand'),
+          primaryDeep: withOpacity('--rifq-brand-hover'),
+          primarySoft: withOpacity('--rifq-brand-soft'),
+          gold: withOpacity('--rifq-brass'),
+          goldLight: withOpacity('--rifq-brass'),
+          cream: withOpacity('--rifq-status-warning-bg'),
+          creamBorder: withOpacity('--rifq-status-warning-border'),
+          amberText: withOpacity('--rifq-status-warning'),
+          blueSoft: withOpacity('--rifq-brand-soft'),
+          blueText: withOpacity('--rifq-brand'),
+          roseSoft: withOpacity('--rifq-status-danger-bg'),
+          roseText: withOpacity('--rifq-status-danger'),
+        },
       },
     },
   },

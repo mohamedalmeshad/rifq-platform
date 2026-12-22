@@ -7,7 +7,9 @@ export const FilterPills = ({
   ariaLabel = 'خيارات التصفية',
 }) => {
   const sizeClass =
-    size === 'sm' ? 'px-3 py-1.5 text-xs rounded-xl' : 'px-3.5 py-2 text-xs sm:text-[13px] rounded-xl';
+    size === 'sm'
+      ? 'px-3 py-1.5 text-xs rounded-xl'
+      : 'px-3.5 py-2 text-xs sm:text-[13px] rounded-xl';
 
   return (
     <div className="flex items-center flex-wrap gap-2" role="tablist" aria-label={ariaLabel}>
@@ -15,10 +17,10 @@ export const FilterPills = ({
         const isActive = opt.value === value;
         const activeClass =
           variant === 'soft'
-            ? 'bg-[#EAF7F2] text-[#0D7A5F] border-[#0D7A5F]/40 font-semibold'
-            : 'bg-[#0D7A5F] text-white border-[#0D7A5F] font-semibold';
+            ? 'bg-brand-soft text-brand border-brand-border font-semibold'
+            : 'bg-brand text-ivory border-brand font-semibold';
         const idleClass =
-          'bg-white text-[#475569] border-[#E3EAE6] hover:bg-[#F8FAF9] hover:border-[#CBD7D2] font-medium';
+          'bg-surface text-ink-muted border-hairline hover:bg-canvas hover:text-ink font-medium';
 
         return (
           <button
@@ -27,7 +29,7 @@ export const FilterPills = ({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange?.(opt.value)}
-            className={`inline-flex items-center gap-1.5 border transition-colors ${sizeClass} ${
+            className={`inline-flex items-center gap-1.5 border transition-colors duration-150 ${sizeClass} ${
               isActive ? activeClass : idleClass
             }`}
           >
@@ -38,9 +40,9 @@ export const FilterPills = ({
                 className={`inline-block tabular-nums text-[11px] px-1.5 py-0.5 rounded-full ${
                   isActive
                     ? variant === 'soft'
-                      ? 'bg-[#0D7A5F]/15 text-[#0D7A5F]'
-                      : 'bg-white/20 text-white'
-                    : 'bg-[#F3F6F5] text-[#64748B]'
+                      ? 'bg-brand/10 text-brand'
+                      : 'bg-ivory/15 text-ivory'
+                    : 'bg-surface-subtle text-ink-muted'
                 }`}
               >
                 {opt.count}

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 
 const SIZE_CLASSES = {
+  sm: 'max-w-md',
   md: 'max-w-lg',
   lg: 'max-w-2xl',
   xl: 'max-w-3xl',
@@ -49,7 +50,7 @@ export const Modal = ({
       aria-labelledby="rifq-modal-title"
     >
       <div
-        className="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px]"
+        className="fixed inset-0 bg-ink/40"
         onClick={() => {
           if (!isSubmitting) onClose?.();
         }}
@@ -57,15 +58,15 @@ export const Modal = ({
       />
 
       <div
-        className={`relative z-10 w-full ${maxWidthClass} bg-white border border-[#E3EAE6] rounded-2xl overflow-hidden my-auto`}
+        className={`relative z-10 w-full ${maxWidthClass} bg-surface border border-hairline rounded-2xl overflow-hidden my-auto animate-fade-slide`}
       >
-        <div className="px-5 sm:px-6 py-4 border-b border-[#E3EAE6] flex items-start justify-between gap-3 bg-[#F8FAF9]">
+        <div className="px-5 sm:px-6 py-4 border-b border-hairline flex items-start justify-between gap-3 bg-canvas">
           <div className="min-w-0">
-            <h3 id="rifq-modal-title" className="text-base sm:text-lg font-bold text-[#0F172A]">
+            <h3 id="rifq-modal-title" className="text-base sm:text-lg font-bold text-ink">
               {title}
             </h3>
             {subtitle && (
-              <p className="text-xs text-[#64748B] mt-0.5 leading-relaxed">{subtitle}</p>
+              <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">{subtitle}</p>
             )}
           </div>
 
@@ -75,7 +76,7 @@ export const Modal = ({
               if (!isSubmitting) onClose?.();
             }}
             disabled={isSubmitting}
-            className="p-1.5 rounded-xl text-[#64748B] hover:text-[#0F172A] hover:bg-white border border-transparent hover:border-[#E3EAE6] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            className="p-1.5 rounded-xl text-ink-muted hover:text-ink hover:bg-surface border border-transparent hover:border-hairline disabled:opacity-40 disabled:cursor-not-allowed transition-colors duration-150"
             aria-label="إغلاق النافذة"
           >
             <X className="w-4 h-4" strokeWidth={1.65} />
@@ -85,7 +86,7 @@ export const Modal = ({
         <div className="p-5 sm:p-6 max-h-[78vh] overflow-y-auto">{children}</div>
 
         {footer && (
-          <div className="px-5 sm:px-6 py-3.5 border-t border-[#E3EAE6] bg-[#F8FAF9] flex items-center justify-end gap-2.5">
+          <div className="px-5 sm:px-6 py-3.5 border-t border-hairline bg-canvas flex items-center justify-end gap-2.5">
             {footer}
           </div>
         )}
