@@ -215,6 +215,9 @@ export const resolveArabicApiError = (error, fallback = 'تعذّر إتمام �
   if (code === 'ASSIGNMENT_LIVE_AUDIO_REQUIRED') {
     return 'يتطلب هذا الواجب تسجيلاً صوتياً مباشراً من داخل المنصة.';
   }
+  if (code === 'STUDENT_GUARDIAN_REQUIRED') {
+    return 'الطلاب دون ١٨ عاماً يتطلبون ربط حساب ولي أمر واحد على الأقل.';
+  }
   if (code === 'QURAN_INVALID_AYAH_RANGE') {
     return 'نطاق الآيات المحدد غير صالح لهذه السورة.';
   }
@@ -225,4 +228,75 @@ export const resolveArabicApiError = (error, fallback = 'تعذّر إتمام �
     return 'لا تملك صلاحية تنفيذ هذا الإجراء.';
   }
   return fallback;
+};
+
+/**
+ * Translates raw backend SystemAudit action codes into clear, human-readable Arabic labels.
+ * Never exposes database enum keys or raw ObjectId strings to end users.
+ */
+export const formatAuditAction = (rawAction = '') => {
+  const action = String(rawAction || '').trim();
+  const upper = action.toUpperCase();
+
+  if (upper.startsWith('BRANCH_CREATED')) return { label: 'إنشاء فرع جديد', category: 'الفروع', tone: 'success' };
+  if (upper.startsWith('BRANCH_UPDATED')) return { label: 'تحديث بيانات فرع', category: 'الفروع', tone: 'blue' };
+  if (upper.startsWith('USER_CREATED:MANAGER')) return { label: 'إنشاء حساب مدير فرع', category: 'الحسابات', tone: 'success' };
+  if (upper.startsWith('USER_CREATED:TEACHER')) return { label: 'إنشاء حساب معلم جديد', category: 'الحسابات', tone: 'success' };
+  if (upper.startsWith('USER_CREATED')) return { label: 'إنشاء حساب مستخدم جديد', category: 'الحسابات', tone: 'success' };
+  if (upper.startsWith('USER_STATUS_ACTIVE')) return { label: 'تفعيل أو فك قفل حساب مستخدم', category: 'الحسابات', tone: 'success' };
+  if (upper.startsWith('USER_STATUS_INACTIVE')) return { label: 'إيقاف حساب مستخدم', category: 'الحسابات', tone: 'warning' };
+  if (upper.startsWith('STUDENT_ENROLLED')) return { label: 'تسجيل طالب جديد', category: 'الطلاب', tone: 'success' };
+  if (upper.startsWith('STUDENT_UPDATED')) return { label: 'تحديث ملف طالب', category: 'الطلاب', tone: 'blue' };
+  if (upper.startsWith('PARENT_CREATED')) return { label: 'إنشاء حساب ولي أمر', category: 'أولياء الأمور', tone: 'success' };
+  if (upper.startsWith('PARENT_STUDENT_LINKED')) return { label: 'ربط حساب ولي أمر بطالب', category: 'أولياء الأمور', tone: 'blue' };
+  if (upper.startsWith('PARENT_STUDENT_UNLINKED')) return { label: 'فك ارتباط ولي أمر بطالب', category: 'أولياء الأمور', tone: 'warning' };
+  if (upper.startsWith('GROUP_CREATED')) return { label: 'إنشاء حلقة تعليمية جديدة', category: 'الحلقات', tone: 'success' };
+  if (upper.startsWith('GROUP_UPDATED')) return { label: 'تحديث بيانات أو جدول حلقة', category: 'الحلقات', tone: 'blue' };
+  if (upper.startsWith('GROUP_STUDENT_ENROLLED')) return { label: 'إلحاق طالب بحلقة', category: 'الحلقات', tone: 'success' };
+  if (upper.startsWith('GROUP_STUDENT_REMOVED')) return { label: 'إزالة طالب من حلقة', category: 'الحلقات', tone: 'warning' };
+  if (upper.startsWith('SESSION_CREATED')) return { label: 'إنشاء جلسة حلقة', category: 'الجلسات', tone: 'blue' };
+  if (upper.startsWith('SESSION_UPDATED')) return { label: 'تحديث بيانات جلسة', category: 'الجلسات', tone: 'neutral' };
+  if (upper.startsWith('ATTENDANCE_RECORDED')) return { label: 'رصد كشف حضور جلسة', category: 'الحضور', tone: 'success' };
+  if (upper.startsWith('ONLINE_CLASS_CREATED')) return { label: 'جدولة حصة مباشرة', category: 'الحصص المباشرة', tone: 'blue' };
+  if (upper.startsWith('ONLINE_CLASS_UPDATED')) return { label: 'تحديث موعد حصة مباشرة', category: 'الحصص المباشرة', tone: 'neutral' };
+  if (upper.startsWith('ONLINE_CLASS_DELETED')) return { label: 'حذف حصة مباشرة', category: 'الحصص المباشرة', tone: 'danger' };
+  if (upper.startsWith('ASSIGNMENT_CREATED')) return { label: 'إنشاء واجب جديد', category: 'الواجبات', tone: 'blue' };
+  if (upper.startsWith('ASSIGNMENT_SUBMITTED')) return { label: 'تسليم واجب من طالب', category: 'الواجبات', tone: 'neutral' };
+  if (upper.startsWith('SUBMISSION_GRADED')) return { label: 'رصد درجة تسليم واجب', category: 'الواجبات', tone: 'success' };
+  if (upper.startsWith('QURAN_PROGRESS_LOGGED')) return { label: 'توثيق سجل تسميع قرآني', category: 'التسميع', tone: 'success' };
+  if (upper.startsWith('REVISION_PLAN_GENERATED')) return { label: 'توليد مسودة خطة مراجعة', category: 'خطط المراجعة', tone: 'blue' };
+  if (upper.startsWith('REVISION_PLAN_UPDATED')) return { label: 'تحديث مسودة خطة مراجعة', category: 'خطط المراجعة', tone: 'neutral' };
+  if (upper.startsWith('REVISION_PLAN_STATUS_ACTIVE')) return { label: 'تفعيل خطة مراجعة لطالب', category: 'خطط المراجعة', tone: 'success' };
+  if (upper.startsWith('REVISION_PLAN_STATUS_APPROVED')) return { label: 'اعتماد خطة مراجعة', category: 'خطط المراجعة', tone: 'blue' };
+  if (upper.startsWith('REVISION_PLAN_STATUS_COMPLETED')) return { label: 'إتمام خطة مراجعة', category: 'خطط المراجعة', tone: 'success' };
+  if (upper.startsWith('REVISION_PLAN_STATUS_CANCELLED')) return { label: 'إلغاء خطة مراجعة', category: 'خطط المراجعة', tone: 'warning' };
+  if (upper.startsWith('REVISION_PLAN_ITEM_TOGGLED')) return { label: 'تحديث إنجاز مقطع مراجعة', category: 'خطط المراجعة', tone: 'neutral' };
+  if (upper.startsWith('EVALUATION_CREATED')) return { label: 'إصدار بطاقة تقييم لطالب', category: 'التقييمات', tone: 'success' };
+  if (upper.startsWith('NOTIFICATION_BROADCAST')) {
+    const parts = action.split(':');
+    const count = Number(parts[2]);
+    return {
+      label: Number.isFinite(count) && count > 0 ? `نشر إعلان عام (${count} مستلم)` : 'نشر إعلان عام',
+      category: 'الإعلانات',
+      tone: 'blue',
+    };
+  }
+  if (upper.startsWith('AUTH_ACCOUNT_LOCKED')) return { label: 'قفل حساب تلقائي بعد محاولات فاشلة', category: 'الأمان', tone: 'danger' };
+  if (upper.startsWith('AUTH_LOGIN')) return { label: 'تسجيل دخول للمنصة', category: 'الأمان', tone: 'neutral' };
+  if (upper.startsWith('DEMO_SEED')) return { label: 'تهيئة بيانات المنصة الأساسية', category: 'النظام', tone: 'neutral' };
+
+  return { label: 'عملية إدارية مسجلة', category: 'النظام', tone: 'neutral' };
+};
+
+export const calculateAgeYears = (dateOfBirth) => {
+  if (!dateOfBirth) return null;
+  const dob = new Date(dateOfBirth);
+  if (Number.isNaN(dob.getTime())) return null;
+  const today = new Date();
+  let age = today.getFullYear() - dob.getFullYear();
+  const monthDiff = today.getMonth() - dob.getMonth();
+  if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {
+    age -= 1;
+  }
+  return age >= 0 ? age : null;
 };

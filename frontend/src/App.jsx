@@ -26,9 +26,8 @@ import { ParentEvaluationsQuranPage } from './pages/parent/ParentEvaluationsQura
 import { ParentAttendanceAssignmentsPage } from './pages/parent/ParentAttendanceAssignmentsPage';
 import { ParentOnlineClassesPage } from './pages/parent/ParentOnlineClassesPage';
 
-// Shared Notifications & Placeholders for Batches 2 & 3
+// Shared Notifications
 import { NotificationsPage } from './pages/shared/NotificationsPage';
-import { SectionPlaceholder } from './pages/shared/SectionPlaceholder';
 
 // Teacher Portal Pages (Batch 2)
 import { TeacherDashboard } from './pages/teacher/TeacherDashboard';
@@ -38,9 +37,19 @@ import { TeacherRecitationPlansPage } from './pages/teacher/TeacherRecitationPla
 import { TeacherAssignmentsPage } from './pages/teacher/TeacherAssignmentsPage';
 import { TeacherOnlineClassesEvaluationsPage } from './pages/teacher/TeacherOnlineClassesEvaluationsPage';
 
-// Intact Dashboards for Batch 3
+// Manager Portal Pages (Batch 3)
 import { ManagerDashboard } from './pages/manager/ManagerDashboard';
+import { ManagerGroupsPage } from './pages/manager/ManagerGroupsPage';
+import { ManagerTeachersPage } from './pages/manager/ManagerTeachersPage';
+import { ManagerStudentsParentsPage } from './pages/manager/ManagerStudentsParentsPage';
+import { ManagerReportsBroadcastPage } from './pages/manager/ManagerReportsBroadcastPage';
+
+// Admin Portal Pages (Batch 3)
 import { AdminDashboard } from './pages/admin/AdminDashboard';
+import { AdminBranchesPage } from './pages/admin/AdminBranchesPage';
+import { AdminUsersPage } from './pages/admin/AdminUsersPage';
+import { AdminGroupsBroadcastPage } from './pages/admin/AdminGroupsBroadcastPage';
+import { AdminActivityLogPage } from './pages/admin/AdminActivityLogPage';
 
 const AppRoutes = () => {
   const location = useLocation();
@@ -61,7 +70,7 @@ const AppRoutes = () => {
         {/* Protected Role Portals inside Unified AppShell */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            {/* STUDENT PORTAL — 100% Live Pages (Zero SectionPlaceholder) */}
+            {/* STUDENT PORTAL — 100% Live Pages */}
             <Route path="/student" element={<RoleRoute allowedRoles={['STUDENT']} />}>
               <Route index element={<StudentDashboard />} />
               <Route path="revision-plan" element={<StudentRevisionPlanPage />} />
@@ -71,7 +80,7 @@ const AppRoutes = () => {
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* TEACHER PORTAL — 100% Live Pages (Zero SectionPlaceholder) */}
+            {/* TEACHER PORTAL — 100% Live Pages */}
             <Route path="/teacher" element={<RoleRoute allowedRoles={['TEACHER']} />}>
               <Route index element={<TeacherDashboard />} />
               <Route path="groups" element={<TeacherGroupsPage />} />
@@ -82,82 +91,27 @@ const AppRoutes = () => {
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* MANAGER PORTAL — Kept Intact for Batch 3 + Shared Notifications */}
+            {/* MANAGER PORTAL — 100% Live Pages */}
             <Route path="/manager" element={<RoleRoute allowedRoles={['MANAGER']} />}>
               <Route index element={<ManagerDashboard />} />
-              <Route
-                path="groups"
-                element={
-                  <SectionPlaceholder
-                    title="إدارة حلقات الفرع"
-                    subtitle="قائمة الحلقات النشطة والمعلمين المسندين إليها متاحة في لوحة مدير الفرع الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="teachers"
-                element={
-                  <SectionPlaceholder
-                    title="هيئة المعلمين بالفرع"
-                    subtitle="متابعة المعلمين المسجلين وتوزيع الحلقات دون تعارض في الجداول الزمنية."
-                  />
-                }
-              />
-              <Route
-                path="students"
-                element={
-                  <SectionPlaceholder
-                    title="الطلاب وأولياء الأمور"
-                    subtitle="سجل طلاب الفرع وحالة متابعة ولي الأمر معروض في لوحة مدير الفرع الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="evaluations"
-                element={
-                  <SectionPlaceholder
-                    title="تقارير التقييمات الدورية"
-                    subtitle="ملخص التقييمات الدورية والنهائية لطلاب الفرع."
-                  />
-                }
-              />
+              <Route path="groups" element={<ManagerGroupsPage />} />
+              <Route path="teachers" element={<ManagerTeachersPage />} />
+              <Route path="students" element={<ManagerStudentsParentsPage />} />
+              <Route path="evaluations" element={<ManagerReportsBroadcastPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* ADMIN PORTAL — Kept Intact for Batch 3 + Shared Notifications */}
+            {/* ADMIN PORTAL — 100% Live Pages */}
             <Route path="/admin" element={<RoleRoute allowedRoles={['ADMIN']} />}>
               <Route index element={<AdminDashboard />} />
-              <Route
-                path="branches"
-                element={
-                  <SectionPlaceholder
-                    title="إدارة فروع الأكاديمية"
-                    subtitle="دليل الفروع وحالتها ومديرو الفروع معروض في لوحة الإدارة الرئيسية."
-                  />
-                }
-              />
-              <Route
-                path="users"
-                element={
-                  <SectionPlaceholder
-                    title="إدارة الحسابات والصلاحيات"
-                    subtitle="إشراف مركزي على حسابات مديري الفروع والمعلمين والطلاب وأولياء الأمور."
-                  />
-                }
-              />
-              <Route
-                path="audits"
-                element={
-                  <SectionPlaceholder
-                    title="سجل النشاط"
-                    subtitle="أحدث العمليات المسجلة معروضة مباشرة في لوحة مدير النظام الرئيسية."
-                  />
-                }
-              />
+              <Route path="branches" element={<AdminBranchesPage />} />
+              <Route path="users" element={<AdminUsersPage />} />
+              <Route path="groups" element={<AdminGroupsBroadcastPage />} />
+              <Route path="audits" element={<AdminActivityLogPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* PARENT PORTAL — 100% Live Pages (Zero SectionPlaceholder) */}
+            {/* PARENT PORTAL — 100% Live Pages */}
             <Route path="/parent" element={<RoleRoute allowedRoles={['PARENT']} />}>
               <Route element={<ParentPortalProvider />}>
                 <Route index element={<ParentDashboard />} />

@@ -65,7 +65,7 @@ export const PORTAL_CONFIG = {
       { label: 'الحلقات', path: '/manager/groups', icon: BookOpen },
       { label: 'المعلمون', path: '/manager/teachers', icon: GraduationCap },
       { label: 'الطلاب وأولياء الأمور', path: '/manager/students', icon: Users },
-      { label: 'التقييمات', path: '/manager/evaluations', icon: Award },
+      { label: 'التقييمات والإعلانات', path: '/manager/evaluations', icon: Award },
       {
         label: 'الإشعارات',
         path: '/manager/notifications',
@@ -83,6 +83,7 @@ export const PORTAL_CONFIG = {
       { label: 'الرئيسية', path: '/admin', icon: LayoutGrid, exact: true },
       { label: 'الفروع', path: '/admin/branches', icon: Building2 },
       { label: 'المستخدمون', path: '/admin/users', icon: Users },
+      { label: 'الحلقات والإعلانات', path: '/admin/groups', icon: BookOpen },
       { label: 'سجل النشاط', path: '/admin/audits', icon: ShieldCheck },
       {
         label: 'الإشعارات',
